@@ -125,7 +125,7 @@
 @keyframes bb8-idle-admire{0%,58%{transform:rotate(-5deg)}74%,92%{transform:rotate(14deg) translateY(5px)}100%{transform:rotate(3deg)}}
 
 @media(prefers-reduced-motion:reduce){
-  .bb8-idle-props *,.bb8-idle-face *,.bb8-scene .bb8-droid.bb8-doing-idle-sleepy .bb8-head,
+  .bb8-idle-props *,.bb8-idle-face *,.bb8-idle-shades,.bb8-idle-scarf,.bb8-idle-santa,.bb8-idle-party,.bb8-idle-umbrella,.bb8-scene .bb8-droid.bb8-doing-idle-sleepy .bb8-head,
   .bb8-scene .bb8-droid.bb8-doing-idle-dance,.bb8-scene .bb8-droid.bb8-doing-idle-dance .bb8-body,
   .bb8-scene .bb8-droid.bb8-doing-idle-dance .bb8-head,.bb8-scene .bb8-droid.bb8-doing-idle-sneeze .bb8-head,
   .bb8-scene .bb8-droid.bb8-doing-idle-chase .bb8-body,.bb8-scene .bb8-droid.bb8-doing-idle-chase .bb8-head,

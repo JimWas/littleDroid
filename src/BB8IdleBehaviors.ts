@@ -182,6 +182,15 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' ? value as Record<string, unknown> : null;
 }
 
+function readFinite(value: unknown): number | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
 async function readApproximatePlace(fetchImpl: FetchLike): Promise<{ latitude: number; longitude: number; label: string; fallback: boolean }> {
   const sources = ['https://get.geojs.io/v1/ip/geo.json', 'https://ipwho.is/'];
   for (const url of sources) {
@@ -190,9 +199,9 @@ async function readApproximatePlace(fetchImpl: FetchLike): Promise<{ latitude: n
       if (!response.ok) continue;
       const data = asRecord(await response.json());
       if (!data || data.success === false) continue;
-      const latitude = Number(data.latitude);
-      const longitude = Number(data.longitude);
-      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+      const latitude = readFinite(data.latitude);
+      const longitude = readFinite(data.longitude);
+      if (latitude === null || longitude === null) continue;
       if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) continue;
       const city = typeof data.city === 'string' ? data.city : '';
       const region = typeof data.region === 'string' ? data.region : '';
@@ -219,10 +228,10 @@ export async function loadIdleWeather(fetchImpl?: FetchLike): Promise<WeatherSna
     if (!response.ok) return offlineWeather(place.label, place.fallback);
     const body = asRecord(await response.json());
     const current = asRecord(body?.current);
-    const temperatureC = Number(current?.temperature_2m);
-    const code = Number(current?.weather_code);
-    const precipitation = Number(current?.precipitation ?? 0);
-    if (!Number.isFinite(temperatureC) || !Number.isFinite(code)) return offlineWeather(place.label, place.fallback);
+    const temperatureC = readFinite(current?.temperature_2m);
+    const code = readFinite(current?.weather_code);
+    const precipitation = readFinite(current?.precipitation) ?? 0;
+    if (temperatureC === null || code === null) return offlineWeather(place.label, place.fallback);
     return {
       look: classifyWeather(code, temperatureC, Number.isFinite(precipitation) ? precipitation : 0),
       temperatureC,
@@ -254,12 +263,15 @@ export function considerIdleBehavior(options: {
   random?: () => number;
   sleeping?: boolean;
   playdate?: boolean;
+  /** These scenes are drawn on BB-8. BB-9E keeps his own routine. */
+  bb8?: boolean;
   preview?: IdleBehaviorId | null;
 }): IdleBehaviorId | null {
-  const { clock, state, weather, sleeping = false, playdate = false, preview = null } = options;
+  const { clock, state, weather, sleeping = false, playdate = false, bb8 = true, preview = null } = options;
   const random = options.random ?? Math.random;
+  if (playdate || !bb8) return null;
   if (preview && (IDLE_BEHAVIOR_IDS as readonly string[]).includes(preview)) return preview;
-  if (sleeping || playdate) return null;
+  if (sleeping) return null;
   if (clock.now < state.startedAt + IDLE_TIMING.firstDelayMs) return null;
   if (state.lastIdleAt !== null && clock.now - state.lastIdleAt < IDLE_TIMING.gapMs) return null;
   if (random() >= IDLE_TIMING.chance) return null;

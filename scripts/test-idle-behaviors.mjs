@@ -154,18 +154,31 @@ test('weather classification and the Chicago fallback never ask the browser for 
   assert.equal(located.place, 'London, England');
   assert.equal(located.look, 'scarf');
   assert.equal(located.usedFallbackLocation, false);
+  const blank = await loadIdleWeather(async (url) => {
+    if (String(url).includes('open-meteo')) return { ok: true, json: async () => ({ current: { temperature_2m: null, weather_code: '', precipitation: null } }) };
+    return { ok: true, json: async () => ({ latitude: null, longitude: '', city: 'Nowhere' }) };
+  });
+  assert.equal(blank.offline, true);
+  assert.equal(blank.look, null);
+  assert.equal(blank.usedFallbackLocation, true);
 });
 
 test('dance, sneeze, and sleepy sounds are opt-in and the scenes respect reduced motion', async () => {
   assert.ok(idleTune('idle-dance')?.length >= 8);
   assert.ok(idleTune('idle-sneeze')?.some(note => note.delay > 5));
-  assert.ok(idleTune('idle-sleepy')?.every(note => note.level <= 0.02));
+  const sleepyNotes = idleTune('idle-sleepy');
+  assert.ok(sleepyNotes && sleepyNotes.length > 0);
+  assert.ok(sleepyNotes.every(note => note.level <= 0.02));
   assert.equal(idleTune('idle-chase'), null);
   const monitor = await readFile(new URL('../src/BB8Monitor.tsx', import.meta.url), 'utf8');
-  const soundGate = monitor.slice(Math.max(0, monitor.indexOf('idleTune(') - 280), monitor.indexOf('idleTune('));
+  const tuneAt = monitor.indexOf('const notes = idleTune');
+  const soundGate = monitor.slice(Math.max(0, tuneAt - 280), tuneAt);
   assert.match(soundGate, /!sound/);
+  assert.match(monitor.slice(tuneAt, tuneAt + 700), /return \(\) => hush\(voices\)/);
   const css = await readFile(new URL('../src/BB8IdleScenes.css', import.meta.url), 'utf8');
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  const reduced = css.slice(css.lastIndexOf('prefers-reduced-motion'));
+  assert.match(reduced, /prefers-reduced-motion:\s*reduce/);
+  for (const name of ['bb8-idle-shades', 'bb8-idle-scarf', 'bb8-idle-santa', 'bb8-idle-party', 'bb8-idle-umbrella']) assert.match(reduced, new RegExp(name));
   const preview = readIdlePreview('?idle=sneeze');
   assert.equal(preview?.id, 'idle-sneeze');
   assert.equal(readIdlePreview('?idle=holiday&outfit=santa')?.holiday, 'santa');
@@ -174,4 +187,6 @@ test('dance, sneeze, and sleepy sounds are opt-in and the scenes respect reduced
   assert.equal(readIdlePreview('?idle=nope'), null);
   const now = 9_000_000_000;
   assert.equal(considerIdleBehavior({ ...awake, sleeping: true, clock: open(now, 3), state: { startedAt: now, lastIdleAt: now, lastIdleId: 'idle-dance' }, preview: 'idle-sneeze' }), 'idle-sneeze');
+  assert.equal(considerIdleBehavior({ ...awake, playdate: true, clock: open(now, 3), state: state(now), preview: 'idle-dance' }), null);
+  assert.equal(considerIdleBehavior({ ...awake, bb8: false, clock: open(now, 3), state: state(now), preview: 'idle-sneeze' }), null);
 });
