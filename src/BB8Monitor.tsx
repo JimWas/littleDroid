@@ -26,6 +26,8 @@ import { useBuddyVisits } from './BB8BuddyVisits';
 import { statusMoments } from './BB8StatusMoments';
 import { ActivityProps } from './BB8Activities';
 import { littleActivities, pickLittleActivity, type LittleActivity } from './BB8LittleActivities';
+import { IdleSceneProvider, useIdleWeather } from './BB8IdleScenes';
+import { considerIdleBehavior, clockFromDate, holidayOutfitFor, idleDurationMs, idleMomentCopy, idleTune, readIdlePreview, weatherLookPhrase, type IdleBehaviorId, type IdleScheduleState } from './BB8IdleBehaviors';
 
 import { advanceBattery, readBattery, saveBattery } from './BB8Battery';
 import StuffedAnimals, { PlushAnimal, readPlushShelf, refreshPlushShelf, type PlushFriend } from './BB8StuffedAnimals';
@@ -239,6 +241,20 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const [volume, setVolume] = useState(100);
   const [battery, setBattery] = useState(() => readBattery(`${resident}-battery`));
   const batteryRef = useRef(battery);
+  const weather = useIdleWeather();
+  const weatherRef = useRef(weather);
+  const idleSchedule = useRef<IdleScheduleState>({ startedAt: Date.now(), lastIdleAt: null, lastIdleId: null });
+  const weatherNoted = useRef(false);
+  useEffect(() => { weatherRef.current = weather; }, [weather]);
+  useEffect(() => {
+    if (!weather || weatherNoted.current) return;
+    weatherNoted.current = true;
+    const look = weather.look;
+    const text = weather.offline
+      ? 'The weather report is napping. He will try again later, and stay cozy either way.'
+      : look ? `He peeked at the sky near ${weather.place}. ${weatherLookPhrase(look)}` : '';
+    if (text) setLog(entries => [{ time: Date.now(), text }, ...entries].slice(0, 12));
+  }, [weather]);
   const [activity, setActivity] = useState<Activity>(battery.activity);
   const activityRef = useRef<Activity>(battery.activity);
   const [routineReset, setRoutineReset] = useState(0);
@@ -277,8 +293,12 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const mood: Mood = danceMode ? 'idle' : now < helloUntil ? 'hello' : babyMood || activity;
   const pose: Activity = mood === 'hello' ? 'up' : activity;
   const visiblePastime = !danceMode && (activity !== 'sleeping' || (pastime && sleepyMoments.includes(pastime.id))) && mood !== 'hello' ? pastime : null;
+  const idlePreview = readIdlePreview(window.location.search);
+  const holidayOutfitNow = idlePreview?.holiday ?? holidayOutfitFor(new Date());
+  const weatherLook = idlePreview?.weather ?? weather?.look ?? null;
+  const idleCopy = visiblePastime ? idleMomentCopy(visiblePastime.id, { look: weatherLook, holiday: holidayOutfitNow }) : null;
   const socialStatus = visiblePastime?.id === 'secret-handshake' && handshakePartner ? {title: handshakeFor(resident, handshakePartner).name, detail: handshakeFor(resident, handshakePartner).detail} : visiblePastime?.id === 'buddy-greeting' && handshakePartner ? greetingFor(resident, handshakePartner) : visiblePastime?.id === 'buddy-ritual' && handshakePartner ? ritualFor(handshakePartner) : null;
-  const status = danceMode ? {title:'A little groove together', detail:'A soft house track sets a gentle rhythm. BB-8 eagerly wobbles along; BB-9E listens, then makes the groove his own. Both little droids are loved.'} : visiblePastime ? { ...visiblePastime, ...socialStatus } : mood === 'hello' ? { ...moodText.hello, detail: helloPhrase } : {
+  const status = danceMode ? {title:'A little groove together', detail:'A soft house track sets a gentle rhythm. BB-8 eagerly wobbles along; BB-9E listens, then makes the groove his own. Both little droids are loved.'} : visiblePastime ? { ...visiblePastime, ...socialStatus, ...idleCopy } : mood === 'hello' ? { ...moodText.hello, detail: helloPhrase } : {
     ...moodText[mood], ...(statusIndex > 0 ? statusMoments[mood][statusIndex - 1] : {}),
   };
   useEffect(() => {
@@ -354,6 +374,11 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     return () => clearTimeout(timer);
   }, [activity, routineReset, danceMode]);
   function describeMoment(next: LittleActivity, requestedPartner?: HandshakePartner) {
+    if (next.id.startsWith('idle-')) {
+      const preview = readIdlePreview(window.location.search);
+      const copy = idleMomentCopy(next.id, { look: preview?.weather ?? weatherRef.current?.look ?? null, holiday: preview?.holiday ?? holidayOutfitFor(new Date()) });
+      if (copy) return copy.detail;
+    }
     if (next.id === 'surprise-planet-postcard') { const destination = solarWindowBodies.find(body => body.id === windowBodyRef.current)!; return `A crayon postcard of ${destination.name}, just for you. ${destination.fact} Every wobbly line is drawn with love.`; }
     if (next.id === 'surprise-constellation' && worldRef.current.nickname) return `${next.detail} A constellation for ${worldRef.current.nickname} ♡`;
     if (next.id === 'playdate-project') return ['Starting their cardboard hull. A little project to come back to.','Adding two little windows to their saved cardboard hull.','Making a wonderfully crooked flag for their spaceship.','Admiring their finished cardboard spaceship, made together.'][worldRef.current.projectStage];
@@ -368,7 +393,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   useEffect(() => {
     if (danceMode) return;
     let timer: number;
-    const duration = (next: LittleActivity) => next.id === 'ambient-cozy' ? 45000 : ['ambient-observatory','playdate-watch-swap'].includes(next.id) ? 36000 : next.id.startsWith('ambient-') ? 32000 : next.id.startsWith('with-you-') ? 18000 : ['bedtime-ritual','playdate-talent','surprise-parade','surprise-window-visitor','surprise-bubble-heart','surprise-ship-launch','surprise-moon-bloom','surprise-precious-repair','surprise-night-garden'].includes(next.id) ? 30000 : ['playdate-nap','playdate-quiet'].includes(next.id) ? 60000 : ['goodbye','welcome'].includes(next.id) ? 9000 : next.id === 'waking' ? 14000 : next.id === 'camera' ? 18000 : ['dozing','negotiating','surprise-sleepy-thanks'].includes(next.id) ? 30000 : activity === 'sleeping' ? 14000 : 25000 + Math.random() * 10000;
+    const duration = (next: LittleActivity) => { const idleMs = idleDurationMs(next.id); return idleMs !== null ? idleMs : next.id === 'ambient-cozy' ? 45000 : ['ambient-observatory','playdate-watch-swap'].includes(next.id) ? 36000 : next.id.startsWith('ambient-') ? 32000 : next.id.startsWith('with-you-') ? 18000 : ['bedtime-ritual','playdate-talent','surprise-parade','surprise-window-visitor','surprise-bubble-heart','surprise-ship-launch','surprise-moon-bloom','surprise-precious-repair','surprise-night-garden'].includes(next.id) ? 30000 : ['playdate-nap','playdate-quiet'].includes(next.id) ? 60000 : ['goodbye','welcome'].includes(next.id) ? 9000 : next.id === 'waking' ? 14000 : next.id === 'camera' ? 18000 : ['dozing','negotiating','surprise-sleepy-thanks'].includes(next.id) ? 30000 : activity === 'sleeping' ? 14000 : 25000 + Math.random() * 10000; };
     const finish = (next: LittleActivity) => {
       const memory = completeWorld(next.id, !projectStepThisVisit.current && droidPresentRef.current);
       if (memory.projectAdvanced) projectStepThisVisit.current = true;
@@ -408,18 +433,36 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
       timer = window.setTimeout(begin, activity === 'sleeping' ? 35000 + Math.random() * 30000 : 15000 + Math.random() * 30000);
     };
     const run = (next: LittleActivity) => {
+      if (next.id.startsWith('idle-')) {
+        idleSchedule.current = { ...idleSchedule.current, lastIdleAt: Date.now(), lastIdleId: next.id as IdleBehaviorId };
+      }
       lastPastime.current = next; setPastime(next);
       if (next.id === 'playdate-nap') { manualPastime.current = true; setBabyMood(null); setHelloUntil(0); setActivity('sleeping'); setRoutineReset(value => value + 1); }
       const detail = describeMoment(next);
       setLog(entries => [{ time: Date.now(), text: detail }, ...entries].slice(0,12));
       timer = window.setTimeout(() => finish(next), duration(next));
     };
-    const begin = () => run(pickLittleActivity(lastPastime.current, Math.random, {sleeping: activity === 'sleeping', fullyCharged: batteryRef.current.level >= 100, hasBuddies: buddiesPresent.current, hasDroidFriend: droidPresentRef.current, hasKeepsakes: worldRef.current.keepsakes.length > 0, hasGarden: worldRef.current.gardenTended === true, projectFinished: worldRef.current.projectStage === 3}));
+    const begin = () => {
+      const preview = readIdlePreview(window.location.search);
+      const idleId = considerIdleBehavior({
+        clock: clockFromDate(new Date()),
+        state: idleSchedule.current,
+        weather: preview?.weather ?? weatherRef.current?.look ?? null,
+        sleeping: activity === 'sleeping',
+        playdate: droidPresentRef.current,
+        preview: preview?.id ?? null,
+      });
+      const idle = idleId ? littleActivities.find(item => item.id === idleId) : undefined;
+      if (idle) { run(idle); return; }
+      run(pickLittleActivity(lastPastime.current, Math.random, {sleeping: activity === 'sleeping', fullyCharged: batteryRef.current.level >= 100, hasBuddies: buddiesPresent.current, hasDroidFriend: droidPresentRef.current, hasKeepsakes: worldRef.current.keepsakes.length > 0, hasGarden: worldRef.current.gardenTended === true, projectFinished: worldRef.current.projectStage === 3}));
+    };
+    const previewing = readIdlePreview(window.location.search);
+    if (previewing && activity === 'sleeping' && batteryRef.current.level > 15) { setActivity('up'); return; }
     if (manualPastime.current && lastPastime.current) {
       const selected = lastPastime.current;
       manualPastime.current = false;
       timer = window.setTimeout(() => finish(selected), duration(selected));
-    } else timer = window.setTimeout(begin, 8000 + Math.random() * 20000);
+    } else timer = window.setTimeout(begin, previewing ? 700 : 8000 + Math.random() * 20000);
     return () => clearTimeout(timer);
   }, [activity, routineReset, danceMode]);
 
@@ -708,6 +751,13 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     return () => clearTimeout(timer);
   }, [pastime, activity, sound, audioStarted, danceMode]);
 
+  useEffect(() => {
+    if (danceMode || !sound || !audioStarted || !pastime) return;
+    const notes = idleTune(pastime.id);
+    if (!notes?.length) return;
+    notes.forEach(note => tone(note.frequency, note.delay, note.duration, true, 1, note.waveform ?? 'sine', note.level ?? 0.016, 'baby'));
+  }, [pastime, sound, audioStarted, danceMode]);
+
   const previousDanceMode = useRef(false);
   useEffect(() => {
     if (danceMode === previousDanceMode.current) return;
@@ -831,7 +881,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
         <section className="bb8-monitor" aria-label={`${droidName} nursery monitor`}>
           <div className="bb8-monitor-heading"><div><span className="bb8-status-dot"/><h2>{droidName}’s nursery</h2></div><span>CAM 01 <span className="bb8-heading-divider">/</span> SIMULATED FEED</span></div>
           <div ref={feedRef} className={`bb8-feed ${fullscreen ? 'is-fullscreen' : ''}`}>
-            {danceMode ? <LivingRoomScene sceneRef={sceneRef} windowBody={windowBody} night={night} doubleNod={doubleNod}/> : <Nursery windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]}/> }
+            <IdleSceneProvider look={weatherLook} holiday={holidayOutfitNow}>{danceMode ? <LivingRoomScene sceneRef={sceneRef} windowBody={windowBody} night={night} doubleNod={doubleNod}/> : <Nursery windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]}/>}</IdleSceneProvider>
             <div className="bb8-feed-top"><span className="bb8-feed-badge"><span className="bb8-status-dot"/> {night ? 'NIGHT VISION' : danceMode ? 'LIVING ROOM SESSIONS' : playdate.present ? 'DROID PLAYDATE' : visiting.length ? 'BUDDY VISIT' : 'NURSERY VIEW'}</span><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString([], { hour12: false })} <small>LOCAL</small></time></div>
             <div className="bb8-feed-bottom"><span><Moon size={15}/> {status.title}</span><div className="bb8-view-buttons">{theatre && !fullscreen && <button onClick={() => setTheatre(false)} aria-label="Exit theatre mode" title="Exit theatre mode"><Minimize2 size={18}/></button>}<button onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : theatre ? 'Open fullscreen' : 'Open theatre mode'} title={fullscreen ? 'Exit fullscreen' : theatre ? 'Fullscreen' : 'Theatre mode'}>{fullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button></div></div>
             <span className="bb8-camera-corner bb8-corner-left"/><span className="bb8-camera-corner bb8-corner-right"/>

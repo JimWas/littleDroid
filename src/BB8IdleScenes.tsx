@@ -1,0 +1,223 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { DroidId } from './DroidProfiles';
+import { IDLE_TIMING, loadIdleWeather, readIdlePreview, type HolidayOutfit, type WeatherLook, type WeatherSnapshot } from './BB8IdleBehaviors';
+import './BB8IdleScenes.css';
+
+const IdleSceneContext = createContext<{ look: WeatherLook | null; holiday: HolidayOutfit | null }>({ look: null, holiday: null });
+
+export function IdleSceneProvider({ look, holiday, children }: { look: WeatherLook | null; holiday: HolidayOutfit | null; children: ReactNode }) {
+  return <IdleSceneContext.Provider value={{ look, holiday }}>{children}</IdleSceneContext.Provider>;
+}
+
+function useIdleScene() { return useContext(IdleSceneContext); }
+
+export function useIdleWeather(): WeatherSnapshot | null {
+  const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => { void loadIdleWeather().then(next => { if (!cancelled) setSnapshot(next); }); };
+    load();
+    const timer = window.setInterval(load, IDLE_TIMING.weatherRefreshMs);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, []);
+  return snapshot;
+}
+
+function lensOf(resident: DroidId) {
+  return resident === 'bb9e' ? { x: 464, y: 235 } : { x: 476, y: 235 };
+}
+function crownOf(resident: DroidId) {
+  return resident === 'bb9e' ? { x: 464, y: 184 } : { x: 478, y: 190 };
+}
+
+function Star({ x, y, size = 8, fill = '#f0d7a0' }: { x: number; y: number; size?: number; fill?: string }) {
+  return <path transform={`translate(${x} ${y}) scale(${size / 8})`} d="m0-8 2.2 5 5.4.6-4 3.6 1.2 5.4L0 3.4l-4.8 3.2 1.2-5.4-4-3.6 5.4-.6z" fill={fill}/>;
+}
+
+export function IdleHeadProps({ id, resident }: { id?: string; resident: DroidId }) {
+  const { look, holiday } = useIdleScene();
+  const lens = lensOf(resident);
+  const crown = crownOf(resident);
+  if (id === 'idle-sleepy') return <g className="bb8-idle-face" aria-label="Getting drowsy, dozing, then waking up">
+    <g className="bb8-idle-yawn">
+      <ellipse cx={lens.x} cy={lens.y} rx="22" ry="18" fill="none" stroke="#d7e3d4" strokeWidth="3"/>
+      <text x={lens.x + 28} y={lens.y + 8} fill="#efe0bf" fontFamily="system-ui" fontSize="16">ahh</text>
+    </g>
+    <g className="bb8-idle-doze-lid">
+      <circle cx={lens.x} cy={lens.y} r="20" fill="#586660"/>
+      <path d={`M${lens.x - 13} ${lens.y}q13 7 26 0`} fill="none" stroke="#263831" strokeWidth="3" strokeLinecap="round"/>
+    </g>
+    <text className="bb8-idle-z" x={lens.x + 42} y={lens.y - 42} fill="#efe6cc" fontFamily="system-ui" fontSize="18">z</text>
+    <text className="bb8-idle-z bb8-idle-z-2" x={lens.x + 64} y={lens.y - 64} fill="#efe6cc" fontFamily="system-ui" fontSize="26">z</text>
+  </g>;
+  if (id === 'idle-weather' && look === 'sunglasses') return <g transform={`translate(${lens.x} ${lens.y - 2})`} aria-label="Tiny sunglasses">
+    <g className="bb8-idle-shades">
+      <rect x="-22" y="-8" width="18" height="12" rx="3" fill="#24312e" stroke="#d5e0cf" strokeWidth="1.5"/>
+      <rect x="4" y="-8" width="18" height="12" rx="3" fill="#24312e" stroke="#d5e0cf" strokeWidth="1.5"/>
+      <path d="M-4-2h8M-22-2h-8m48 0h8" stroke="#d5e0cf" strokeWidth="2"/>
+      <path d="M-18-6l6 2" stroke="#9fd0c4" strokeWidth="1.5"/>
+    </g>
+  </g>;
+  if (id === 'idle-weather' && look === 'scarf') return <g transform={`translate(${lens.x} ${lens.y + 28})`} aria-label="A little warm scarf">
+    <g className="bb8-idle-scarf">
+      <path d="M-36-2q36 14 72 0 4 10-8 14-28 8-56 0-12-4-8-14z" fill="#d07a62"/>
+      <path d="M-28 2h10m8 2h12m8 2h10" stroke="#f3d7c4" strokeWidth="3"/>
+      <path d="M18 8q8 22 2 36" fill="none" stroke="#d07a62" strokeWidth="8" strokeLinecap="round"/>
+      <path d="M28 10q10 18 4 34" fill="none" stroke="#e7b39a" strokeWidth="5" strokeLinecap="round"/>
+    </g>
+  </g>;
+  if (id === 'idle-holiday' && holiday === 'santa') return <g transform={`translate(${crown.x} ${crown.y})`} aria-label="A Santa hat">
+    <g className="bb8-idle-santa">
+      <path d="M-34 8 2-34 36 6q-8 10-18 8-16 6-36 0-10 2-18-6z" fill="#c45b4e"/>
+      <path d="M-40 6q40 16 80 0v10q-40 12-80 0z" fill="#f4efe2"/>
+      <circle cx="8" cy="-36" r="8" fill="#f4efe2"/>
+    </g>
+  </g>;
+  if (id === 'idle-holiday' && holiday === 'pumpkin') return <g transform={`translate(${crown.x - 4} ${crown.y + 8})`} aria-label="A tiny orange bow">
+    <path d="M0 0q-16-12-22 2 10 6 22 2m0-4q16-12 22 2-10 6-22 2" fill="#e0923f"/>
+    <circle r="4" fill="#f2c98a"/>
+  </g>;
+  if (id === 'idle-holiday' && holiday === 'party') return <g transform={`translate(${crown.x} ${crown.y})`} aria-label="A birthday party hat">
+    <g className="bb8-idle-party">
+      <path d="M-28 10 2-36 32 10q-30 8-60 0z" fill="#7ea7c0"/>
+      <path d="M-16-2 2-28 20-2" fill="none" stroke="#f3e2b4" strokeWidth="4"/>
+      <circle cx="4" cy="-36" r="6" fill="#f0c36e"/>
+      <path d="M-34 8q30 12 68 0" fill="none" stroke="#f4efe2" strokeWidth="6"/>
+    </g>
+  </g>;
+  return null;
+}
+
+function Umbrella() {
+  return <g transform="translate(430 188)" aria-label="A little umbrella"><g className="bb8-idle-umbrella">
+    <path d="M-40 8Q0-36 40 8" fill="#7ea8c4" stroke="#e7f1ea" strokeWidth="2"/>
+    <path d="M-40 8q13-6 20 0 13-6 20 0 13-6 20 0 13-6 20 0" fill="#f6ead0"/>
+    <path d="M0 8v42" stroke="#c6b48c" strokeWidth="3"/>
+    <path d="M0 50q12 10 14-4" fill="none" stroke="#c6b48c" strokeWidth="3"/>
+    <circle cy="-2" r="3" fill="#f0d7a4"/>
+  </g></g>;
+}
+function Raindrops() {
+  return <g aria-label="A few raindrops" fill="none" stroke="#d5ebe4" strokeWidth="2">
+    <path d="M468 196l-3 14" opacity=".75"/><path d="M508 172l-3 16" opacity=".6"/>
+    {[ [390, 160], [450, 148], [520, 170], [560, 190], [360, 210] ].map(([x, y], i) => <path key={i} className="bb8-idle-drop" d={`M${x} ${y}l-3 12`} style={{ animationDelay: `${i * 0.35}s` }}/>)}
+  </g>;
+}
+function Snowflakes() {
+  return <g aria-label="A little snow" fill="#f7f4ea">
+    {[ [400, 168], [456, 150], [530, 176], [575, 210], [362, 214] ].map(([x, y], i) => <g key={i} className="bb8-idle-flake" style={{ animationDelay: `${i * 0.4}s` }}><path d={`M${x} ${y - 6}v12M${x - 5} ${y - 3}l10 6M${x - 5} ${y + 3}l10-6`} stroke="#f7f4ea" strokeWidth="1.6"/></g>)}
+  </g>;
+}
+function SunSparkles() {
+  return <g aria-label="Warm little sparkles">{[ [400, 176], [548, 168], [590, 230] ].map(([x, y], i) => <g key={i} className="bb8-idle-spark" style={{ animationDelay: `${i * 0.6}s` }}><Star x={x} y={y} size={10} fill="#f6e2ae"/></g>)}</g>;
+}
+function DustBunny() {
+  return <g className="bb8-idle-dust" aria-label="A dust bunny floating by">
+    <ellipse cx="430" cy="246" rx="20" ry="13" fill="#e8e1cd"/>
+    <circle cx="414" cy="240" r="8" fill="#f3ecda"/>
+    <circle cx="444" cy="238" r="7" fill="#f6f1e4"/>
+    <circle cx="428" cy="232" r="6" fill="#fbf7ee"/>
+    <circle cx="422" cy="246" r="1.5" fill="#6d7f72"/>
+    <circle cx="432" cy="245" r="1.5" fill="#6d7f72"/>
+    <path d="M420 252q5 4 10 0" stroke="#b5aa90" fill="none" strokeWidth="1.5"/>
+    <path d="M408 250q-8 6-6 10M448 248q8 4 6 10" stroke="#ddd4bc" fill="none"/>
+  </g>;
+}
+function Butterfly() {
+  return <g className="bb8-idle-butterfly" aria-label="A butterfly">
+    <ellipse className="bb8-idle-wing" cx="-16" cy="0" rx="18" ry="12" fill="#f0c3cf" stroke="#e7b7c6"/>
+    <ellipse className="bb8-idle-wing bb8-idle-wing-right" cx="16" cy="0" rx="18" ry="12" fill="#d9c6ea" stroke="#cbb6e0"/>
+    <ellipse cx="0" cy="1" rx="3" ry="9" fill="#5f7264"/>
+    <path d="M-1-8q-5-8 0-11m2 11q5-8 0-11" stroke="#5f7264" fill="none" strokeWidth="1.6"/>
+    <circle cx="-8" cy="-1" r="2" fill="#f7e7c2"/>
+    <circle cx="8" cy="-1" r="2" fill="#f7e7c2"/>
+  </g>;
+}
+function Ball() {
+  return <g className="bb8-idle-ball" aria-label="A bouncing ball">
+    <ellipse cy="22" rx="12" ry="3" fill="#5c6b60" opacity=".28"/>
+    <circle r="16" fill="#e07a5c" stroke="#f6d8cc" strokeWidth="1.5"/>
+    <path d="M-8-7a12 12 0 0 1 10-4" stroke="#fbe4da" fill="none" strokeWidth="2.5"/>
+  </g>;
+}
+function Thought({ kind }: { kind: 'stars' | 'rey' | 'oil' }) {
+  const label = kind === 'stars' ? 'A daydream of stars' : kind === 'rey' ? 'A daydream of Rey' : 'A daydream of an oil can';
+  return <g className="bb8-idle-bubble" aria-label={label}>
+    <ellipse cx="618" cy="186" rx="50" ry="34" fill="#f7f3e6" stroke="#d9d0b6" strokeWidth="2"/>
+    <ellipse cx="576" cy="202" rx="20" ry="15" fill="#f7f3e6" stroke="#d9d0b6" strokeWidth="2"/>
+    <circle cx="552" cy="226" r="6" fill="#f7f3e6" stroke="#d9d0b6"/>
+    <circle cx="540" cy="244" r="3.5" fill="#f7f3e6" stroke="#d9d0b6"/>
+    {kind === 'stars' && <g>{[[604, 180, 11], [632, 174, 8], [618, 198, 7]].map(([x, y, size]) => <Star key={`${x}-${y}`} x={x} y={y} size={size}/>)}</g>}
+    {kind === 'rey' && <g>
+      <path d="M612 168q-16-22 0-30 16 8 0 30" fill="#d8c4a0"/>
+      <circle cx="612" cy="158" r="8" fill="#f0d8b8"/>
+      <path d="M604 166h16l6 24h-28z" fill="#c9b48c"/>
+      <path d="M634 148v40" stroke="#efe3c4" strokeWidth="3"/>
+      <circle cx="634" cy="146" r="3" fill="#f2e2b4"/>
+    </g>}
+    {kind === 'oil' && <g>
+      <path d="M604 176h24l5 20h-34z" fill="#d5dacd" stroke="#9aa394" strokeWidth="1.5"/>
+      <path d="M628 178h18l3 7h-16" fill="#c5cbbd" stroke="#9aa394"/>
+      <rect x="610" y="166" width="12" height="10" rx="2" fill="#efe8d4" stroke="#9aa394"/>
+      <path d="M612 188h8" stroke="#8d978c" strokeWidth="2"/>
+    </g>}
+  </g>;
+}
+function JackOLantern() {
+  return <g transform="translate(600 360)" aria-label="A little jack-o-lantern">
+    <ellipse cx="0" cy="28" rx="28" ry="8" fill="#c4b48e" opacity=".45"/>
+    <path d="M-24 10c-8-24 8-40 24-40s32 16 24 40c-6 16-42 16-48 0z" fill="#e08a3a" stroke="#f6d7b0" strokeWidth="2"/>
+    <path d="M-2-32q8-12 4-18" stroke="#6e8f62" strokeWidth="3" fill="none"/>
+    <path d="M-12-2l8 6 8-6M6-2l8 6 8-6" fill="#5c3a28"/>
+    <path d="M-4 12h8l-4 8z" fill="#5c3a28"/>
+    <path className="bb8-idle-glow" d="M-6 4h12" stroke="#f8e2a8" strokeWidth="2" opacity=".7"/>
+  </g>;
+}
+function Present() {
+  return <g transform="translate(602 372)" aria-label="A tiny present">
+    <rect x="-16" y="-8" width="32" height="26" rx="3" fill="#c45b4e" stroke="#f3d7cc" strokeWidth="1.5"/>
+    <path d="M0-8v26M-16 4h32" stroke="#f3e7c8" strokeWidth="3"/>
+    <path d="M-6-8q-10-12 0-6 10-12 0 6z" fill="#f3e7c8"/>
+  </g>;
+}
+function Confetti() {
+  const bits = [[560, 160, '#f0c36e'], [640, 150, '#e07a5c'], [600, 130, '#7ea7c0'], [670, 190, '#f3e7c8'], [540, 200, '#d7c6ea']];
+  return <g aria-label="A little birthday confetti">{bits.map(([x, y, fill], i) => <rect key={i} className="bb8-idle-confetti" x={Number(x)} y={Number(y)} width="7" height="4" rx="1" fill={String(fill)} transform={`rotate(${i * 18} ${x} ${y})`} style={{ animationDelay: `${i * 0.25}s` }}/>)}</g>;
+}
+
+export function IdleBehaviorProps({ id }: { id: string }) {
+  const { look, holiday } = useIdleScene();
+  const [chase] = useState<'butterfly' | 'ball'>(() => readIdlePreview(window.location.search)?.quarry ?? (Math.random() < 0.5 ? 'butterfly' : 'ball'));
+  const [dream] = useState<'stars' | 'rey' | 'oil'>(() => readIdlePreview(window.location.search)?.dream ?? (['stars', 'rey', 'oil'] as const)[Math.floor(Math.random() * 3)]);
+  if (!id.startsWith('idle-')) return null;
+  return <g className="bb8-idle-props" strokeLinecap="round" strokeLinejoin="round">
+    {id === 'idle-sleepy' && <g className="bb8-idle-stretch-marks" aria-hidden="true">
+      <path d="M392 300l-14-8m14 20-16 2m196-14 14-8m-14 20 16 2" stroke="#efe3c6" strokeWidth="3"/>
+    </g>}
+    {id === 'idle-weather' && look === 'umbrella' && <><Umbrella/><Raindrops/></>}
+    {id === 'idle-weather' && look === 'scarf' && <Snowflakes/>}
+    {id === 'idle-weather' && look === 'sunglasses' && <SunSparkles/>}
+    {id === 'idle-weather' && !look && <g aria-label="Waiting on the weather report"><ellipse cx="600" cy="250" rx="26" ry="16" fill="#e7eef0" stroke="#c5d5d4"/><ellipse cx="622" cy="254" rx="16" ry="12" fill="#e7eef0" stroke="#c5d5d4"/></g>}
+    {id === 'idle-dance' && <g className="bb8-idle-notes" fill="#f0d7a0" fontFamily="serif" fontSize="28" aria-label="A short little tune">
+      <text x="560" y="250">♪</text><text x="600" y="210">♫</text><text x="390" y="230">♪</text>
+    </g>}
+    {id === 'idle-sneeze' && <><DustBunny/><text className="bb8-idle-achoo" x="348" y="176" fill="#f3e2c0" fontFamily="system-ui" fontSize="18">achoo!</text></>}
+    {id === 'idle-chase' && <g className="bb8-idle-quarry">{chase === 'butterfly' ? <Butterfly/> : <Ball/>}</g>}
+    {id === 'idle-holiday' && holiday === 'santa' && <Present/>}
+    {id === 'idle-holiday' && holiday === 'pumpkin' && <JackOLantern/>}
+    {id === 'idle-holiday' && holiday === 'party' && <Confetti/>}
+    {id === 'idle-holiday' && !holiday && <g aria-label="No costume on an ordinary day"><rect x="575" y="300" width="46" height="54" rx="4" fill="#f3ead4" stroke="#c6b48e" strokeWidth="2"/><path d="M583 318h30M583 330h22" stroke="#c6b48e" strokeWidth="2"/><text x="598" y="348" textAnchor="middle" fill="#c45b4e" fontSize="16">?</text></g>}
+    {id === 'idle-daydream' && <Thought kind={dream}/>}
+    {id === 'idle-selfcare' && <g aria-label="Polishing his panels, then admiring a puddle">
+      <g className="bb8-idle-cloth"><path d="M520 318h34l8 22-30 10-16-18z" fill="#9db8aa" stroke="#e5f0e4" strokeWidth="2"/><path d="M528 326h16" stroke="#e5f0e4" strokeWidth="2"/></g>
+      <g className="bb8-idle-shine"><Star x={500} y={318} size={7}/><Star x={454} y={336} size={6} fill="#fff6dd"/></g>
+      <g className="bb8-idle-puddle">
+        <ellipse cx="575" cy="430" rx="62" ry="18" fill="#7eafb4" opacity=".7"/>
+        <ellipse cx="575" cy="430" rx="36" ry="10" fill="#e7f6f4" opacity=".45"/>
+        <circle cx="566" cy="428" r="10" fill="#f7f1e2" opacity=".9"/>
+        <circle cx="566" cy="428" r="5" fill="#e09048"/>
+        <circle cx="564" cy="426" r="2" fill="#fffaf0"/>
+      </g>
+    </g>}
+  </g>;
+}
