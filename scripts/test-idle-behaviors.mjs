@@ -13,9 +13,14 @@ import {
   holidayOutfit,
   idleDurationMs,
   idleTune,
+  isBored,
   loadIdleWeather,
   openMeteoForecastUrl,
+  parsePlant,
+  plantProgress,
   readIdlePreview,
+  seasonLook,
+  waterPlant,
 } from '../src/BB8IdleBehaviors.ts';
 
 const awake = { sleeping: false, playdate: false, weather: null, preview: null };
@@ -27,9 +32,9 @@ function rng(seed = 123) {
   return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32; };
 }
 
-test('eight idle behaviors are named, timed, and kept off the random adventure pool', async () => {
-  assert.equal(IDLE_BEHAVIOR_IDS.length, 8);
-  assert.equal(new Set(IDLE_BEHAVIOR_IDS).size, 8);
+test('eighteen idle behaviors are named, timed, and kept off the random adventure pool', async () => {
+  assert.equal(IDLE_BEHAVIOR_IDS.length, 18);
+  assert.equal(new Set(IDLE_BEHAVIOR_IDS).size, 18);
   for (const id of IDLE_BEHAVIOR_IDS) assert.ok(idleDurationMs(id) >= 10_000);
   assert.equal(idleDurationMs('reading'), null);
   const asModule = source => `data:text/javascript;base64,${Buffer.from(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText).toString('base64')}`;
@@ -38,7 +43,7 @@ test('eight idle behaviors are named, timed, and kept off the random adventure p
   const source = (await readFile(new URL('../src/BB8LittleActivities.ts', import.meta.url), 'utf8')).replace("'./BB8PlaydateRules'", JSON.stringify(rules));
   const { littleActivities, pickLittleActivity } = await import(asModule(source));
   const idle = littleActivities.filter(item => item.id.startsWith('idle-'));
-  assert.equal(idle.length, 8);
+  assert.equal(idle.length, 18);
   const random = rng();
   const context = { sleeping: false, fullyCharged: false, hasBuddies: false, hasDroidFriend: false, hasKeepsakes: false };
   for (let i = 0; i < 2000; i++) assert.ok(!pickLittleActivity(null, random, context).id.startsWith('idle-'));
@@ -71,8 +76,9 @@ test('the sleepy cycle is much more likely at night, and the same behavior does 
   };
   const night = count(23);
   const day = count(14);
-  assert.ok(night > 0.35, `night sleepy rate ${night}`);
-  assert.ok(day < 0.2, `day sleepy rate ${day}`);
+  assert.ok(night > day * 3, `night ${night} should dwarf day ${day}`);
+  assert.ok(night > 0.12, `night sleepy rate ${night}`);
+  assert.ok(day < 0.1, `day sleepy rate ${day}`);
   let previous = null;
   const random = rng(7);
   const schedule = state(now);
@@ -189,4 +195,56 @@ test('dance, sneeze, and sleepy sounds are opt-in and the scenes respect reduced
   assert.equal(considerIdleBehavior({ ...awake, sleeping: true, clock: open(now, 3), state: { startedAt: now, lastIdleAt: now, lastIdleId: 'idle-dance' }, preview: 'idle-sneeze' }), 'idle-sneeze');
   assert.equal(considerIdleBehavior({ ...awake, playdate: true, clock: open(now, 3), state: state(now), preview: 'idle-dance' }), null);
   assert.equal(considerIdleBehavior({ ...awake, bb8: false, clock: open(now, 3), state: state(now), preview: 'idle-sneeze' }), null);
+  assert.equal(readIdlePreview('?idle=season&season=fireflies')?.season, 'fireflies');
+  assert.equal(readIdlePreview('?idle=plant&plant=4')?.plant, 4);
+  assert.equal(readIdlePreview('?idle=morning')?.id, 'idle-morning');
+});
+
+test('seasons follow the local date, and morning, night, and boredom stay in their windows', () => {
+  assert.equal(seasonLook(4, 14), 'blossoms');
+  assert.equal(seasonLook(7, 15), 'breeze');
+  assert.equal(seasonLook(7, 22), 'fireflies');
+  assert.equal(seasonLook(10, 11), 'leaves');
+  assert.equal(seasonLook(12, 8), 'snow');
+  assert.equal(seasonLook(1, 23), 'snow');
+  const now = 9_000_000_000;
+  const fresh = state(now);
+  const quiet = { startedAt: now - IDLE_TIMING.boredAfterMs - 1000, lastIdleAt: null, lastIdleId: null };
+  assert.equal(isBored(fresh, now), false);
+  assert.equal(isBored(quiet, now), true);
+  const seenDay = new Set();
+  const seenNight = new Set();
+  const seenMorning = new Set();
+  const seenBored = new Set();
+  const random = rng(11);
+  for (let i = 0; i < 2500; i++) {
+    seenDay.add(considerIdleBehavior({ ...awake, clock: open(now, 15, 7, 4), state: fresh, random }));
+    seenNight.add(considerIdleBehavior({ ...awake, clock: open(now, 23, 7, 4), state: fresh, random }));
+    seenMorning.add(considerIdleBehavior({ ...awake, clock: open(now, 8, 4, 4), state: fresh, random }));
+    seenBored.add(considerIdleBehavior({ ...awake, clock: open(now + IDLE_TIMING.gapMs, 15, 7, 4), state: quiet, random }));
+  }
+  assert.ok(seenDay.has('idle-season'));
+  assert.ok(!seenDay.has('idle-nightlight'));
+  assert.ok(!seenDay.has('idle-morning'));
+  assert.ok(!seenDay.has('idle-bored'));
+  assert.ok(seenNight.has('idle-nightlight'));
+  assert.ok(seenMorning.has('idle-morning'));
+  assert.ok(!seenMorning.has('idle-nightlight'));
+  assert.ok(seenBored.has('idle-bored'));
+});
+
+test('the plant grows across real days and remembers a drink', () => {
+  const planted = 1_700_000_000_000;
+  assert.equal(plantProgress({ plantedAt: planted, lastWateredAt: planted }, planted).stage, 0);
+  assert.equal(plantProgress({ plantedAt: planted, lastWateredAt: planted }, planted + 86_400_000).stage, 1);
+  assert.equal(plantProgress({ plantedAt: planted, lastWateredAt: planted }, planted + 3 * 86_400_000).stage, 2);
+  assert.equal(plantProgress({ plantedAt: planted, lastWateredAt: planted }, planted + 6 * 86_400_000).stage, 3);
+  assert.equal(plantProgress({ plantedAt: planted, lastWateredAt: planted }, planted + 10 * 86_400_000).stage, 4);
+  assert.equal(plantProgress({ plantedAt: planted, lastWateredAt: planted }, planted + 2 * 86_400_000).thirsty, true);
+  const watered = waterPlant({ plantedAt: planted, lastWateredAt: planted }, planted + 3 * 86_400_000);
+  assert.equal(plantProgress(watered, planted + 3 * 86_400_000).thirsty, false);
+  assert.equal(plantProgress(watered, planted + 3 * 86_400_000).stage, 2);
+  assert.equal(parsePlant('nope', planted).plantedAt, planted);
+  assert.equal(parsePlant('{"plantedAt":"yesterday","lastWateredAt":99}', planted).plantedAt, planted);
+  assert.equal(readIdlePreview('?idle=sneeze')?.plant, null);
 });

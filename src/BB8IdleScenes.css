@@ -124,14 +124,76 @@
 .bb8-scene .bb8-droid.bb8-doing-idle-selfcare .bb8-head{animation:bb8-idle-admire 26s ease-in-out forwards}
 @keyframes bb8-idle-admire{0%,58%{transform:rotate(-5deg)}74%,92%{transform:rotate(14deg) translateY(5px)}100%{transform:rotate(3deg)}}
 
+.bb8-leaf,.bb8-petal{animation:bb8-season-fall 4.8s linear infinite}
+@keyframes bb8-season-fall{0%{opacity:0;transform:translateY(-8px) rotate(-12deg)}15%{opacity:1}100%{opacity:0;transform:translateY(150px) rotate(30deg)}}
+.bb8-season-snow{animation:bb8-season-snow 5.2s linear infinite}
+@keyframes bb8-season-snow{0%{opacity:0;transform:translateY(-10px)}20%{opacity:.9}100%{opacity:0;transform:translateY(160px)}}
+.bb8-firefly-dot{animation:bb8-firefly-blink 2.4s ease-in-out infinite}
+@keyframes bb8-firefly-blink{0%,100%{opacity:.35}50%{opacity:1}}
+.bb8-mote{animation:bb8-mote 6s ease-in-out infinite}
+@keyframes bb8-mote{0%,100%{transform:translateX(0);opacity:.4}50%{transform:translateX(16px);opacity:1}}
+.bb8-spring-rain{animation:bb8-idle-drop 1.8s linear infinite}
+.bb8-night-glow{animation:bb8-night-glow 4s ease-in-out infinite}
+@keyframes bb8-night-glow{0%,100%{opacity:.28}50%{opacity:.7}}
+.bb8-shooting{stroke-dasharray:50;animation:bb8-shooting 24s ease-in forwards}
+@keyframes bb8-shooting{0%,55%{opacity:0;transform:translate(40px,-16px)}62%{opacity:1}72%,100%{opacity:0;transform:translate(-30px,24px)}}
+.bb8-scene .bb8-droid.bb8-doing-idle-nightlight .bb8-head{animation:bb8-idle-dream-look 24s ease-in-out forwards}
+.bb8-scene .bb8-droid.bb8-doing-idle-hiccups{transform-origin:478px 430px;animation:bb8-idle-hic 14s ease-in-out forwards}
+@keyframes bb8-idle-hic{0%,10%{transform:none}14%{transform:translateY(-16px)}20%{transform:none}32%{transform:translateY(-20px)}38%{transform:none}50%{transform:translateY(-12px)}58%{transform:none}74%{transform:rotate(-7deg)}82%{transform:rotate(7deg)}92%,100%{transform:none}}
+.bb8-hic-word{opacity:0;animation:bb8-hic-word 14s linear forwards}
+@keyframes bb8-hic-word{0%,12%{opacity:0}16%,22%{opacity:1}28%{opacity:0}34%,42%{opacity:1}50%{opacity:0}52%,60%{opacity:1}68%,100%{opacity:0}}
+.bb8-scene .bb8-droid.bb8-doing-idle-sweep .bb8-body,
+.bb8-scene .bb8-droid.bb8-doing-idle-sweep .bb8-head,
+.bb8-idle-broom{animation:bb8-idle-sweep 22s ease-in-out forwards}
+@keyframes bb8-idle-sweep{0%{transform:translateX(0)}25%{transform:translateX(36px)}50%{transform:translateX(-28px)}75%{transform:translateX(20px)}100%{transform:translateX(0)}}
+.bb8-dust-puff{animation:bb8-dust-puff 22s ease-out forwards}
+@keyframes bb8-dust-puff{0%,70%{opacity:.2}40%{opacity:.8}100%{opacity:0}}
+.bb8-soap{animation:bb8-soap-rise 20s ease-in forwards}
+@keyframes bb8-soap-rise{0%{opacity:0;transform:translateY(20px)}12%{opacity:.9}80%{opacity:.85;transform:translateY(-150px)}100%{opacity:0;transform:translateY(-180px)}}
+.bb8-soap-pop{opacity:0;animation:bb8-soap-pop 20s ease-out forwards}
+@keyframes bb8-soap-pop{0%,58%{opacity:0}66%,74%{opacity:1}84%,100%{opacity:0}}
+.bb8-plant-drops{animation:bb8-plant-drops 18s ease-out forwards}
+@keyframes bb8-plant-drops{0%,8%{opacity:0}18%,40%{opacity:.9}55%,100%{opacity:0}}
+.bb8-doodle-page{animation:bb8-doodle-show 22s ease-in-out forwards}
+@keyframes bb8-doodle-show{0%{opacity:0;transform:translate(20px,16px)}12%,52%{opacity:1;transform:none}72%,100%{opacity:1;transform:translate(-16px,-36px) rotate(-8deg)}}
+.bb8-doodle-line{stroke-dasharray:120;stroke-dashoffset:120;animation:bb8-doodle-draw 22s ease-out forwards}
+@keyframes bb8-doodle-draw{0%,10%{stroke-dashoffset:120}48%,100%{stroke-dashoffset:0}}
+.bb8-scene .bb8-droid.bb8-doing-idle-doodle .bb8-head{animation:bb8-doodle-proud 22s ease-in-out forwards}
+@keyframes bb8-doodle-proud{0%,50%{transform:rotate(4deg)}70%,90%{transform:rotate(-8deg) translateY(-4px)}100%{transform:rotate(-3deg)}}
+.bb8-echo-ring{opacity:0;animation:bb8-echo-ring 16s ease-out forwards}
+.bb8-echo-late{animation-delay:2.4s}
+@keyframes bb8-echo-ring{0%,4%{opacity:0;transform:scale(.8)}12%{opacity:.9}28%,100%{opacity:0;transform:scale(1.15)}}
+.bb8-echo-huh{opacity:0;animation:bb8-echo-huh 16s linear forwards}
+@keyframes bb8-echo-huh{0%,30%{opacity:0}40%,62%{opacity:1}74%,100%{opacity:0}}
+.bb8-scene .bb8-droid.bb8-doing-idle-echo .bb8-head{animation:bb8-echo-look 16s ease-in-out forwards}
+@keyframes bb8-echo-look{0%,18%{transform:none}30%{transform:rotate(10deg)}48%{transform:rotate(-8deg)}70%,100%{transform:rotate(4deg)}}
+.bb8-oil-cup{opacity:0;animation:bb8-oil-cup 24s ease-in-out forwards}
+@keyframes bb8-oil-cup{0%,42%{opacity:0;transform:translateY(8px)}55%,100%{opacity:1;transform:none}}
+.bb8-morning-stretch{opacity:0;animation:bb8-morning-stretch 24s ease-in-out forwards}
+@keyframes bb8-morning-stretch{0%,18%{opacity:0}28%,42%{opacity:.9}52%,100%{opacity:0}}
+.bb8-scene .bb8-droid.bb8-doing-idle-morning .bb8-head{animation:bb8-morning-head 24s ease-in-out forwards}
+@keyframes bb8-morning-head{0%,12%{transform:rotate(6deg) translateY(4px)}30%{transform:translateY(-8px)}48%{transform:rotate(-4deg)}70%,100%{transform:rotate(8deg) translateY(3px)}}
+.bb8-scene .bb8-droid.bb8-doing-idle-bored .bb8-body{transform-origin:478px 340px;animation:bb8-idle-bored 16s ease-in-out forwards}
+@keyframes bb8-idle-bored{0%,15%{transform:rotate(0)}85%,100%{transform:rotate(360deg)}}
+.bb8-scene .bb8-droid.bb8-doing-idle-bored .bb8-head{animation:bb8-bored-head 16s ease-in-out forwards}
+@keyframes bb8-bored-head{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.bb8-bored-dots{opacity:.8}
+
 @media(prefers-reduced-motion:reduce){
   .bb8-idle-props *,.bb8-idle-face *,.bb8-idle-shades,.bb8-idle-scarf,.bb8-idle-santa,.bb8-idle-party,.bb8-idle-umbrella,.bb8-scene .bb8-droid.bb8-doing-idle-sleepy .bb8-head,
   .bb8-scene .bb8-droid.bb8-doing-idle-dance,.bb8-scene .bb8-droid.bb8-doing-idle-dance .bb8-body,
   .bb8-scene .bb8-droid.bb8-doing-idle-dance .bb8-head,.bb8-scene .bb8-droid.bb8-doing-idle-sneeze .bb8-head,
   .bb8-scene .bb8-droid.bb8-doing-idle-chase .bb8-body,.bb8-scene .bb8-droid.bb8-doing-idle-chase .bb8-head,
-  .bb8-scene .bb8-droid.bb8-doing-idle-daydream .bb8-head,.bb8-scene .bb8-droid.bb8-doing-idle-selfcare .bb8-head{animation:none!important}
-  .bb8-idle-yawn,.bb8-idle-achoo,.bb8-idle-stretch-marks{opacity:0}
-  .bb8-idle-doze-lid,.bb8-idle-z,.bb8-idle-bubble,.bb8-idle-puddle,.bb8-idle-cloth,.bb8-idle-shine,.bb8-idle-umbrella,.bb8-idle-shades,.bb8-idle-notes text{opacity:1}
+  .bb8-scene .bb8-droid.bb8-doing-idle-daydream .bb8-head,.bb8-scene .bb8-droid.bb8-doing-idle-selfcare .bb8-head,
+  .bb8-scene .bb8-droid.bb8-doing-idle-nightlight .bb8-head,.bb8-scene .bb8-droid.bb8-doing-idle-hiccups,
+  .bb8-scene .bb8-droid.bb8-doing-idle-sweep .bb8-body,.bb8-scene .bb8-droid.bb8-doing-idle-sweep .bb8-head,.bb8-idle-broom,
+  .bb8-scene .bb8-droid.bb8-doing-idle-doodle .bb8-head,.bb8-scene .bb8-droid.bb8-doing-idle-echo .bb8-head,
+  .bb8-scene .bb8-droid.bb8-doing-idle-morning .bb8-head,.bb8-scene .bb8-droid.bb8-doing-idle-bored .bb8-body,
+  .bb8-scene .bb8-droid.bb8-doing-idle-bored .bb8-head{animation:none!important}
+  .bb8-idle-yawn,.bb8-idle-achoo,.bb8-idle-stretch-marks,.bb8-hic-word,.bb8-echo-huh,.bb8-morning-stretch{opacity:0}
+  .bb8-idle-doze-lid,.bb8-idle-z,.bb8-idle-bubble,.bb8-idle-puddle,.bb8-idle-cloth,.bb8-idle-shine,.bb8-idle-umbrella,.bb8-idle-shades,.bb8-idle-notes text,
+  .bb8-leaf,.bb8-petal,.bb8-season-snow,.bb8-firefly-dot,.bb8-mote,.bb8-night-glow,.bb8-soap,.bb8-soap-pop,.bb8-oil-cup,.bb8-doodle-page,.bb8-echo-ring,.bb8-bored-dots{opacity:1}
+  .bb8-doodle-line{stroke-dashoffset:0}
   .bb8-idle-quarry{transform:translate(650px,348px)}
-  .bb8-scene .bb8-droid.bb8-doing-idle-sneeze .bb8-head{transform:none}
+  .bb8-scene .bb8-droid.bb8-doing-idle-sneeze .bb8-head,.bb8-scene .bb8-droid.bb8-doing-idle-bored .bb8-body{transform:none}
 }

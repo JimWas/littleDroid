@@ -168,6 +168,16 @@ export const littleActivities = [
   { id: 'idle-holiday', label: 'Holiday outfit', title: 'Dressed for a special day', detail: 'A Santa hat in December, a jack-o’-lantern glow in October, and a party hat on a very important birthday.' },
   { id: 'idle-daydream', label: 'A little daydream', title: 'Lost in a happy thought', detail: 'A thought bubble appears: stars, a brave friend named Rey, or a well-loved oil can. He watches it with a fond little lens.' },
   { id: 'idle-selfcare', label: 'Polish and puddle', title: 'A shine, then a proud little look', detail: 'He polishes his panels until they gleam, then admires the result in a tiny puddle. Very handsome. Very orange.' },
+  { id: 'idle-season', label: 'Season at the window', title: 'The year goes by the porthole', detail: 'Leaves in autumn, snow in winter, fireflies on summer nights, and spring blossoms with a little rain. He watches whichever one today brought.' },
+  { id: 'idle-nightlight', label: 'Night-light glow', title: 'A soft glow for the stars', detail: 'After dark his lens dims to a gentle glow. He watches the stars, and sometimes one of them dashes by.' },
+  { id: 'idle-hiccups', label: 'Little hiccups', title: 'Hic! …hic! …there', detail: 'A few tiny hiccups bounce him on the mattress. A careful shake, and his circuits settle down.' },
+  { id: 'idle-sweep', label: 'Spring cleaning', title: 'A very small tidy', detail: 'He rolls along with a tiny broom, nudging crumbs of pretend dust into a neater little pile.' },
+  { id: 'idle-bubbles', label: 'Soap bubbles', title: 'One for the antenna', detail: 'Bubbles float up from nowhere. He tries to catch one on his antenna. Pop! A very successful mission.' },
+  { id: 'idle-plant', label: 'Plant buddy', title: 'Water for a patient friend', detail: 'His potted plant has been growing for real days. He gives it a little drink and checks every new leaf.' },
+  { id: 'idle-doodle', label: 'A wobbly drawing', title: 'Look what he made', detail: 'A careful line, a wobbly shape, then he holds the picture up. Clearly a masterpiece.' },
+  { id: 'idle-echo', label: 'Echo game', title: 'Who beeped that beep?', detail: 'He beeps, hears it come back softer, and looks thoroughly puzzled. The next beep is a little louder, just to be sure.' },
+  { id: 'idle-morning', label: 'Morning routine', title: 'Stretch, then a sip of oil', detail: 'Around morning he wakes, has a long stretch, and sips from a tiny cup of oil. A very important breakfast.' },
+  { id: 'idle-bored', label: 'Bored little twirl', title: 'Nothing to do, so he twirls', detail: 'It has been quiet for a while. He gives one slow, thoughtful spin, then waits to see what happens next.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 

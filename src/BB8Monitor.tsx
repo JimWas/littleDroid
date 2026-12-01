@@ -27,7 +27,7 @@ import { statusMoments } from './BB8StatusMoments';
 import { ActivityProps } from './BB8Activities';
 import { littleActivities, pickLittleActivity, type LittleActivity } from './BB8LittleActivities';
 import { IdleSceneProvider, useIdleWeather } from './BB8IdleScenes';
-import { considerIdleBehavior, clockFromDate, holidayOutfitFor, idleDurationMs, idleMomentCopy, idleTune, readIdlePreview, weatherLookPhrase, type IdleBehaviorId, type IdleScheduleState } from './BB8IdleBehaviors';
+import { considerIdleBehavior, clockFromDate, holidayOutfitFor, idleDurationMs, idleMomentCopy, idleTune, readIdlePreview, seasonLook, weatherLookPhrase, type IdleBehaviorId, type IdleScheduleState } from './BB8IdleBehaviors';
 
 import { advanceBattery, readBattery, saveBattery } from './BB8Battery';
 import StuffedAnimals, { PlushAnimal, readPlushShelf, refreshPlushShelf, type PlushFriend } from './BB8StuffedAnimals';
@@ -302,7 +302,8 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const idlePreview = readIdlePreview(window.location.search);
   const holidayOutfitNow = idlePreview?.holiday ?? holidayOutfitFor(new Date());
   const weatherLook = idlePreview?.weather ?? weather?.look ?? null;
-  const idleCopy = visiblePastime ? idleMomentCopy(visiblePastime.id, { look: weatherLook, holiday: holidayOutfitNow }) : null;
+  const seasonNow = idlePreview?.season ?? seasonLook(new Date().getMonth() + 1, new Date().getHours());
+  const idleCopy = visiblePastime ? idleMomentCopy(visiblePastime.id, { look: weatherLook, holiday: holidayOutfitNow, season: seasonNow }) : null;
   const socialStatus = visiblePastime?.id === 'secret-handshake' && handshakePartner ? {title: handshakeFor(resident, handshakePartner).name, detail: handshakeFor(resident, handshakePartner).detail} : visiblePastime?.id === 'buddy-greeting' && handshakePartner ? greetingFor(resident, handshakePartner) : visiblePastime?.id === 'buddy-ritual' && handshakePartner ? ritualFor(handshakePartner) : null;
   const status = danceMode ? {title:'A little groove together', detail:'A soft house track sets a gentle rhythm. BB-8 eagerly wobbles along; BB-9E listens, then makes the groove his own. Both little droids are loved.'} : visiblePastime ? { ...visiblePastime, ...socialStatus, ...idleCopy } : mood === 'hello' ? { ...moodText.hello, detail: helloPhrase } : {
     ...moodText[mood], ...(statusIndex > 0 ? statusMoments[mood][statusIndex - 1] : {}),
@@ -382,7 +383,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   function describeMoment(next: LittleActivity, requestedPartner?: HandshakePartner) {
     if (next.id.startsWith('idle-')) {
       const preview = readIdlePreview(window.location.search);
-      const copy = idleMomentCopy(next.id, { look: preview?.weather ?? weatherRef.current?.look ?? null, holiday: preview?.holiday ?? holidayOutfitFor(new Date()) });
+      const copy = idleMomentCopy(next.id, { look: preview?.weather ?? weatherRef.current?.look ?? null, holiday: preview?.holiday ?? holidayOutfitFor(new Date()), season: preview?.season ?? seasonLook(new Date().getMonth() + 1, new Date().getHours()) });
       if (copy) return copy.detail;
     }
     if (next.id === 'surprise-planet-postcard') { const destination = solarWindowBodies.find(body => body.id === windowBodyRef.current)!; return `A crayon postcard of ${destination.name}, just for you. ${destination.fact} Every wobbly line is drawn with love.`; }

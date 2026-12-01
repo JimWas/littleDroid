@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { DroidId } from './DroidProfiles';
-import { IDLE_TIMING, loadIdleWeather, readIdlePreview, type HolidayOutfit, type WeatherLook, type WeatherSnapshot } from './BB8IdleBehaviors';
+import { IDLE_TIMING, PLANT_STORAGE_KEY, loadIdleWeather, parsePlant, plantProgress, readIdlePreview, seasonLook, waterPlant, type HolidayOutfit, type PlantStage, type SeasonLook, type WeatherLook, type WeatherSnapshot } from './BB8IdleBehaviors';
 import './BB8IdleScenes.css';
 
 const IdleSceneContext = createContext<{ look: WeatherLook | null; holiday: HolidayOutfit | null }>({ look: null, holiday: null });
@@ -76,6 +76,10 @@ export function IdleHeadProps({ id, resident }: { id?: string; resident: DroidId
   if (id === 'idle-holiday' && holiday === 'pumpkin') return <g transform={`translate(${crown.x - 4} ${crown.y + 8})`} aria-label="A tiny orange bow">
     <path d="M0 0q-16-12-22 2 10 6 22 2m0-4q16-12 22 2-10 6-22 2" fill="#e0923f"/>
     <circle r="4" fill="#f2c98a"/>
+  </g>;
+  if (id === 'idle-nightlight') return <g aria-label="A soft night-light glow">
+    <circle className="bb8-night-glow" cx={lens.x} cy={lens.y} r="18" fill="#9fd4cc"/>
+    <circle cx={lens.x - 4} cy={lens.y - 4} r="5" fill="#e8fff8" opacity=".55"/>
   </g>;
   if (id === 'idle-holiday' && holiday === 'party') return <g transform={`translate(${crown.x} ${crown.y})`} aria-label="A birthday party hat">
     <g className="bb8-idle-party">
@@ -185,10 +189,60 @@ function Confetti() {
   return <g aria-label="A little birthday confetti">{bits.map(([x, y, fill], i) => <rect key={i} className="bb8-idle-confetti" x={Number(x)} y={Number(y)} width="7" height="4" rx="1" fill={String(fill)} transform={`rotate(${i * 18} ${x} ${y})`} style={{ animationDelay: `${i * 0.25}s` }}/>)}</g>;
 }
 
+function SeasonWindow({ look }: { look: SeasonLook }) {
+  const leaves = ['#d07a4a', '#c45b4e', '#e0a15a', '#a85a3e'];
+  return <g clipPath="url(#bb8-rain-window)" aria-label="The season outside the porthole">
+    {look === 'leaves' && <>
+      <path d="M690 150 q14 8 2 18 q-16-6-2-18" fill="#d07a4a"/><path d="M760 190 q12 8 2 16 q-14-6-2-16" fill="#c45b4e"/><path d="M810 140 q10 6 0 14 q-12-4 0-14" fill="#e0a15a"/>
+      {[0, 1, 2, 3, 4, 5].map(i => <path key={i} className="bb8-leaf" d={`M${624 + (i * 32) % 190} 92 q10 6 4 16 q-12-4-4-16`} fill={leaves[i % 4]} style={{ animationDelay: `${i * 0.45}s` }}/>)}
+    </>}
+    {look === 'snow' && <>
+      {[[700, 150], [760, 200], [820, 160]].map(([x, y]) => <g key={`${x}-${y}`} stroke="#f7f4ea" strokeWidth="1.5"><path d={`M${x} ${y - 6}v12 M${x - 5} ${y}h10 M${x - 4} ${y - 4}l8 8 M${x - 4} ${y + 4}l8-8`}/></g>)}
+      {[0, 1, 2, 3, 4, 5, 6].map(i => <g key={i} className="bb8-season-snow" style={{ animationDelay: `${i * 0.35}s` }}><path d={`M${630 + (i * 27) % 180} ${110 + (i % 3) * 28} v8 M${626 + (i * 27) % 180} ${114 + (i % 3) * 28} h8`} stroke="#f7f4ea" strokeWidth="1.5"/></g>)}
+    </>}
+    {look === 'fireflies' && [[650, 140], [700, 180], [760, 130], [720, 220], [800, 190]].map(([x, y], i) => <g key={i} className="bb8-firefly-dot" style={{ animationDelay: `${i * 0.5}s` }}><circle cx={x} cy={y} r="7" fill="#efe6a4" opacity=".25"/><circle cx={x} cy={y} r="2.4" fill="#fff6c8"/></g>)}
+    {look === 'blossoms' && <>
+      <ellipse cx="700" cy="160" rx="7" ry="4" fill="#f3c3cf"/><ellipse cx="760" cy="200" rx="6" ry="3.5" fill="#f7d5cf"/><ellipse cx="820" cy="150" rx="6" ry="3.5" fill="#f3c3cf"/>
+      {[0, 1, 2, 3, 4].map(i => <ellipse key={i} className="bb8-petal" cx={640 + i * 36} cy={100 + (i % 2) * 18} rx="6" ry="3.5" fill="#f3c3cf" style={{ animationDelay: `${i * 0.4}s` }}/>)}
+      {[0, 1, 2].map(i => <path key={`r${i}`} className="bb8-spring-rain" d={`M${660 + i * 48} 150 l-3 14`} stroke="#d5ebe6" strokeWidth="2"/>)}
+    </>}
+    {look === 'breeze' && [0, 1, 2, 3, 4].map(i => <circle key={i} className="bb8-mote" cx={650 + i * 34} cy={130 + (i % 3) * 28} r={i % 2 ? 2.5 : 1.6} fill="#f6e2ae" style={{ animationDelay: `${i * 0.35}s` }}/>)}
+  </g>;
+}
+function PlantPal({ stage }: { stage: PlantStage }) {
+  const height = [16, 30, 46, 62, 76][stage];
+  return <g transform="translate(615 392)" aria-label="A potted plant he has been growing">
+    <path d="M-20 18h40l-6 26h-28z" fill="#c4a07a" stroke="#efe0c4" strokeWidth="1.5"/>
+    <ellipse cy="18" rx="20" ry="6" fill="#6d5340"/>
+    <path d={`M0 16 V${14 - height}`} stroke="#6e9a62" strokeWidth="3" fill="none"/>
+    {stage >= 1 && <ellipse cx="-9" cy={8 - height * 0.4} rx="8" ry="5" fill="#8fb56e"/>}
+    {stage >= 2 && <ellipse cx="10" cy={4 - height * 0.55} rx="9" ry="5" fill="#7eaa62"/>}
+    {stage >= 3 && <ellipse cy={-height * 0.82} rx="7" ry="4.5" fill="#9bc47a"/>}
+    {stage >= 4 && <circle cx="1" cy={2 - height} r="6" fill="#f0b7c4"/>}
+    <g className="bb8-plant-drops" stroke="#b7d7e4" strokeWidth="2" fill="none"><path d="M-30 2 l-3 12"/><path d="M-22 -8 l-3 12"/></g>
+  </g>;
+}
+function useWateredPlant(active: boolean, previewStage: PlantStage | null): PlantStage {
+  const [stage, setStage] = useState<PlantStage>(previewStage ?? 1);
+  useEffect(() => {
+    if (!active) return;
+    const now = Date.now();
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(PLANT_STORAGE_KEY); } catch { /* The plant still drinks without storage. */ }
+    const watered = waterPlant(parsePlant(stored, now), now);
+    try { localStorage.setItem(PLANT_STORAGE_KEY, JSON.stringify(watered)); } catch { /* Keep this visit in memory. */ }
+    setStage(previewStage ?? plantProgress(watered, now).stage);
+  }, [active, previewStage]);
+  return stage;
+}
+
 export function IdleBehaviorProps({ id }: { id: string }) {
   const { look, holiday } = useIdleScene();
-  const [chase] = useState<'butterfly' | 'ball'>(() => readIdlePreview(window.location.search)?.quarry ?? (Math.random() < 0.5 ? 'butterfly' : 'ball'));
-  const [dream] = useState<'stars' | 'rey' | 'oil'>(() => readIdlePreview(window.location.search)?.dream ?? (['stars', 'rey', 'oil'] as const)[Math.floor(Math.random() * 3)]);
+  const preview = readIdlePreview(window.location.search);
+  const [chase] = useState<'butterfly' | 'ball'>(() => preview?.quarry ?? (Math.random() < 0.5 ? 'butterfly' : 'ball'));
+  const [dream] = useState<'stars' | 'rey' | 'oil'>(() => preview?.dream ?? (['stars', 'rey', 'oil'] as const)[Math.floor(Math.random() * 3)]);
+  const plantStage = useWateredPlant(id === 'idle-plant', preview?.plant ?? null);
+  const season = preview?.season ?? seasonLook(new Date().getMonth() + 1, new Date().getHours());
   if (!id.startsWith('idle-')) return null;
   return <g className="bb8-idle-props" strokeLinecap="round" strokeLinejoin="round">
     {id === 'idle-sleepy' && <g className="bb8-idle-stretch-marks" aria-hidden="true">
@@ -219,5 +273,35 @@ export function IdleBehaviorProps({ id }: { id: string }) {
         <circle cx="564" cy="426" r="2" fill="#fffaf0"/>
       </g>
     </g>}
+    {id === 'idle-season' && <SeasonWindow look={season}/>}
+    {id === 'idle-nightlight' && <g clipPath="url(#bb8-rain-window)" aria-label="Stars and a shooting star">
+      {[[660, 130], [710, 170], [760, 120], [800, 200], [690, 220]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1.6 : 1} fill="#f4efe0"/>)}
+      <path className="bb8-shooting" d="M640 110 l46 18" stroke="#f7f1d8" strokeWidth="2"/>
+    </g>}
+    {id === 'idle-hiccups' && <text className="bb8-hic-word" x="360" y="190" fill="#f3e2c0" fontFamily="system-ui" fontSize="18">hic!</text>}
+    {id === 'idle-sweep' && <g className="bb8-idle-broom" aria-label="A tiny broom">
+      <path d="M600 360 l18 48" stroke="#c6b48e" strokeWidth="4"/>
+      <path d="M608 404 l8 16 M616 400 l10 16 M624 404 l8 14" stroke="#d7c48a" strokeWidth="3"/>
+      <path className="bb8-dust-puff" d="M560 430 q10-6 20 0" stroke="#e7e0cc" strokeWidth="3" fill="none"/>
+    </g>}
+    {id === 'idle-bubbles' && <g aria-label="Soap bubbles">
+      {[[540, 390, 0], [590, 370, 2], [500, 400, 4]].map(([x, y, delay]) => <g key={x} className="bb8-soap" style={{ animationDelay: `${delay}s` }}><circle cx={x} cy={y} r="11" fill="#d7ecec" fillOpacity=".2" stroke="#e7f4f2" strokeWidth="1.5"/><path d={`M${Number(x) - 4} ${Number(y) - 3} l3-2`} stroke="#fff" strokeWidth="1.5"/></g>)}
+      <g className="bb8-soap-pop"><circle cx="470" cy="168" r="9" fill="none" stroke="#e7f4f2" strokeWidth="1.5"/><path d="M462 160 l-6-6 M478 160 l6-6 M462 176 l-6 6 M478 176 l6 6" stroke="#f4efe0" strokeWidth="1.5"/></g>
+    </g>}
+    {id === 'idle-plant' && <PlantPal stage={plantStage}/>}
+    {id === 'idle-doodle' && <g className="bb8-doodle-page" aria-label="A wobbly drawing">
+      <rect x="548" y="300" width="70" height="58" rx="4" fill="#f6efd8" stroke="#d5c7a4" strokeWidth="2"/>
+      <path className="bb8-doodle-line" d="M562 340c8-24 28-24 30-6 6-16 24-8 18 12-10 8-28 10-40 2" fill="none" stroke="#d07a62" strokeWidth="2.5"/>
+    </g>}
+    {id === 'idle-echo' && <g aria-label="A beep and its echo">
+      <path className="bb8-echo-ring" d="M360 220 q22-16 40 0" fill="none" stroke="#efe3c4" strokeWidth="2"/>
+      <path className="bb8-echo-ring bb8-echo-late" d="M376 236 q26-18 48 0" fill="none" stroke="#efe3c4" strokeWidth="2"/>
+      <text className="bb8-echo-huh" x="400" y="200" fill="#f3e6c4" fontFamily="system-ui" fontSize="22">?</text>
+    </g>}
+    {id === 'idle-morning' && <g aria-label="A tiny cup of oil">
+      <g className="bb8-oil-cup"><path d="M560 352 h28 l-4 22 h-20z" fill="#6d5340"/><ellipse cx="574" cy="352" rx="14" ry="4" fill="#3d2c22"/><ellipse cx="574" cy="352" rx="8" ry="2.5" fill="#e0a15a"/></g>
+      <path className="bb8-morning-stretch" d="M400 300 l-16-10 M560 290 l16-10" stroke="#efe3c6" strokeWidth="3"/>
+    </g>}
+    {id === 'idle-bored' && <text className="bb8-bored-dots" x="390" y="200" fill="#efe3c6" fontFamily="system-ui" fontSize="22">…</text>}
   </g>;
 }

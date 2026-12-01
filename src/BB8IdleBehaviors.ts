@@ -9,9 +9,11 @@
  * Scene length for each behavior is IDLE_DURATIONS_MS.
  * The owner's birthday is OWNER_BIRTHDAY (placeholder until the real date is known).
  * Preview one behavior without clicking by opening `?idle=sneeze` (also
- * `sleepy`, `weather`, `dance`, `chase`, `holiday`, `daydream`, `selfcare`).
- * Holiday and weather previews accept `&outfit=santa|pumpkin|party` and
- * `&look=umbrella|sunglasses|scarf`.
+ * `sleepy`, `weather`, `dance`, `chase`, `holiday`, `daydream`, `selfcare`,
+ * `season`, `nightlight`, `hiccups`, `sweep`, `bubbles`, `plant`, `doodle`,
+ * `echo`, `morning`, `bored`).
+ * Optional previews: `&outfit=santa|pumpkin|party`, `&look=umbrella|sunglasses|scarf`,
+ * `&season=blossoms|breeze|fireflies|leaves|snow`, `&plant=0|1|2|3|4`.
  */
 
 /** PLACEHOLDER birthday — replace with the owner's real month (1–12) and day. BB-8 wears a party hat on this local date. */
@@ -21,12 +23,17 @@ export const IDLE_TIMING = {
   /** Quiet time after the page opens before the first idle behavior may start. */
   firstDelayMs: 45_000,
   /** Minimum time between idle behaviors. Ordinary moments fill this gap. */
-  gapMs: 4 * 60_000,
+  gapMs: 5 * 60_000,
   /** Once the gap has passed, the chance the next free moment is an idle behavior. */
-  chance: 0.4,
-  /** Local hours [nightStart, 24) and [0, nightEnd) favor the sleepy cycle. */
+  chance: 0.32,
+  /** Local hours [nightStart, 24) and [0, nightEnd) favor the sleepy cycle and the night light. */
   nightStartHour: 21,
   nightEndHour: 6,
+  /** Local hours [morningStart, morningEnd) are his oil-and-stretch morning. */
+  morningStartHour: 6,
+  morningEndHour: 10,
+  /** After this long with no idle behavior, a bored twirl becomes likely. */
+  boredAfterMs: 9 * 60_000,
   /** How often to ask the weather again. A failure just waits until the next try. */
   weatherRefreshMs: 30 * 60_000,
 } as const;
@@ -41,6 +48,16 @@ export const IDLE_WEIGHTS = {
   selfcare: 2,
   weather: 5,
   holiday: 6,
+  season: 3,
+  nightlight: 6,
+  hiccups: 2,
+  sweep: 2,
+  bubbles: 2,
+  plant: 2,
+  doodle: 2,
+  echo: 2,
+  morning: 7,
+  bored: 9,
 } as const;
 
 export const IDLE_BEHAVIOR_IDS = [
@@ -52,6 +69,16 @@ export const IDLE_BEHAVIOR_IDS = [
   'idle-holiday',
   'idle-daydream',
   'idle-selfcare',
+  'idle-season',
+  'idle-nightlight',
+  'idle-hiccups',
+  'idle-sweep',
+  'idle-bubbles',
+  'idle-plant',
+  'idle-doodle',
+  'idle-echo',
+  'idle-morning',
+  'idle-bored',
 ] as const;
 
 export type IdleBehaviorId = typeof IDLE_BEHAVIOR_IDS[number];
@@ -65,6 +92,16 @@ export const IDLE_DURATIONS_MS: Record<IdleBehaviorId, number> = {
   'idle-holiday': 20_000,
   'idle-daydream': 18_000,
   'idle-selfcare': 26_000,
+  'idle-season': 22_000,
+  'idle-nightlight': 24_000,
+  'idle-hiccups': 14_000,
+  'idle-sweep': 22_000,
+  'idle-bubbles': 20_000,
+  'idle-plant': 18_000,
+  'idle-doodle': 22_000,
+  'idle-echo': 16_000,
+  'idle-morning': 24_000,
+  'idle-bored': 16_000,
 };
 
 export type WeatherLook = 'umbrella' | 'sunglasses' | 'scarf';
@@ -95,6 +132,16 @@ const IDLE_ALIASES: Record<string, IdleBehaviorId> = {
   holiday: 'idle-holiday',
   daydream: 'idle-daydream',
   selfcare: 'idle-selfcare',
+  season: 'idle-season',
+  nightlight: 'idle-nightlight',
+  hiccups: 'idle-hiccups',
+  sweep: 'idle-sweep',
+  bubbles: 'idle-bubbles',
+  plant: 'idle-plant',
+  doodle: 'idle-doodle',
+  echo: 'idle-echo',
+  morning: 'idle-morning',
+  bored: 'idle-bored',
   'idle-sleepy': 'idle-sleepy',
   'idle-weather': 'idle-weather',
   'idle-dance': 'idle-dance',
@@ -103,7 +150,20 @@ const IDLE_ALIASES: Record<string, IdleBehaviorId> = {
   'idle-holiday': 'idle-holiday',
   'idle-daydream': 'idle-daydream',
   'idle-selfcare': 'idle-selfcare',
+  'idle-season': 'idle-season',
+  'idle-nightlight': 'idle-nightlight',
+  'idle-hiccups': 'idle-hiccups',
+  'idle-sweep': 'idle-sweep',
+  'idle-bubbles': 'idle-bubbles',
+  'idle-plant': 'idle-plant',
+  'idle-doodle': 'idle-doodle',
+  'idle-echo': 'idle-echo',
+  'idle-morning': 'idle-morning',
+  'idle-bored': 'idle-bored',
 };
+
+export type SeasonLook = 'blossoms' | 'breeze' | 'fireflies' | 'leaves' | 'snow';
+export type PlantStage = 0 | 1 | 2 | 3 | 4;
 
 export type IdlePreview = {
   id: IdleBehaviorId;
@@ -111,6 +171,8 @@ export type IdlePreview = {
   weather: WeatherLook | null;
   dream: 'stars' | 'rey' | 'oil' | null;
   quarry: 'butterfly' | 'ball' | null;
+  season: SeasonLook | null;
+  plant: PlantStage | null;
 };
 
 export function readIdlePreview(search: string): IdlePreview | null {
@@ -121,12 +183,17 @@ export function readIdlePreview(search: string): IdlePreview | null {
   const look = params.get('look');
   const dream = params.get('dream');
   const quarry = params.get('quarry');
+  const season = params.get('season');
+  const plantRaw = params.get('plant');
+  const plant = plantRaw === null || plantRaw.trim() === '' ? null : Number(plantRaw);
   return {
     id,
     holiday: outfit === 'santa' || outfit === 'pumpkin' || outfit === 'party' ? outfit : null,
     weather: look === 'umbrella' || look === 'sunglasses' || look === 'scarf' ? look : null,
     dream: dream === 'stars' || dream === 'rey' || dream === 'oil' ? dream : null,
     quarry: quarry === 'butterfly' || quarry === 'ball' ? quarry : null,
+    season: season === 'blossoms' || season === 'breeze' || season === 'fireflies' || season === 'leaves' || season === 'snow' ? season : null,
+    plant: plant === 0 || plant === 1 || plant === 2 || plant === 3 || plant === 4 ? plant : null,
   };
 }
 
@@ -136,6 +203,48 @@ export function clockFromDate(date: Date): IdleClock {
 
 export function isNightHour(hour: number, timing = IDLE_TIMING): boolean {
   return hour >= timing.nightStartHour || hour < timing.nightEndHour;
+}
+
+export function isMorningHour(hour: number, timing = IDLE_TIMING): boolean {
+  return hour >= timing.morningStartHour && hour < timing.morningEndHour;
+}
+
+/** Spring blossoms, summer fireflies after dark, autumn leaves, winter snow. */
+export function seasonLook(month: number, hour: number): SeasonLook {
+  if (month >= 3 && month <= 5) return 'blossoms';
+  if (month >= 6 && month <= 8) return isNightHour(hour) ? 'fireflies' : 'breeze';
+  if (month >= 9 && month <= 11) return 'leaves';
+  return 'snow';
+}
+
+export function isBored(state: IdleScheduleState, now: number, timing = IDLE_TIMING): boolean {
+  const since = state.lastIdleAt === null ? now - state.startedAt : now - state.lastIdleAt;
+  return since >= timing.boredAfterMs;
+}
+
+export const PLANT_STORAGE_KEY = 'bb8-idle-plant';
+export const PLANT_DAY_MS = 86_400_000;
+export type PlantBuddy = { plantedAt: number; lastWateredAt: number };
+
+export function parsePlant(raw: string | null, now: number): PlantBuddy {
+  try {
+    const data = raw ? JSON.parse(raw) as { plantedAt?: unknown; lastWateredAt?: unknown } : null;
+    const plantedAt = typeof data?.plantedAt === 'number' && data.plantedAt > 0 && data.plantedAt <= now + 60_000 ? data.plantedAt : now;
+    const lastWateredAt = typeof data?.lastWateredAt === 'number' && data.lastWateredAt >= plantedAt - 60_000 && data.lastWateredAt <= now + 60_000 ? data.lastWateredAt : plantedAt;
+    return { plantedAt, lastWateredAt };
+  } catch {
+    return { plantedAt: now, lastWateredAt: now };
+  }
+}
+
+export function plantProgress(plant: PlantBuddy, now: number): { stage: PlantStage; thirsty: boolean; days: number } {
+  const days = Math.max(0, Math.floor((now - plant.plantedAt) / PLANT_DAY_MS));
+  const stage: PlantStage = days >= 10 ? 4 : days >= 6 ? 3 : days >= 3 ? 2 : days >= 1 ? 1 : 0;
+  return { stage, thirsty: now - plant.lastWateredAt >= 2 * PLANT_DAY_MS, days };
+}
+
+export function waterPlant(plant: PlantBuddy, now: number): PlantBuddy {
+  return { ...plant, lastWateredAt: now };
 }
 
 export function holidayOutfit(month: number, day: number, birthday: { month: number; day: number } = OWNER_BIRTHDAY): HolidayOutfit | null {
@@ -283,7 +392,17 @@ export function considerIdleBehavior(options: {
     { id: 'idle-chase', weight: IDLE_WEIGHTS.chase },
     { id: 'idle-daydream', weight: IDLE_WEIGHTS.daydream },
     { id: 'idle-selfcare', weight: IDLE_WEIGHTS.selfcare },
+    { id: 'idle-season', weight: IDLE_WEIGHTS.season },
+    { id: 'idle-hiccups', weight: IDLE_WEIGHTS.hiccups },
+    { id: 'idle-sweep', weight: IDLE_WEIGHTS.sweep },
+    { id: 'idle-bubbles', weight: IDLE_WEIGHTS.bubbles },
+    { id: 'idle-plant', weight: IDLE_WEIGHTS.plant },
+    { id: 'idle-doodle', weight: IDLE_WEIGHTS.doodle },
+    { id: 'idle-echo', weight: IDLE_WEIGHTS.echo },
   ];
+  if (isNightHour(clock.hour)) weighted.push({ id: 'idle-nightlight', weight: IDLE_WEIGHTS.nightlight });
+  if (isMorningHour(clock.hour)) weighted.push({ id: 'idle-morning', weight: IDLE_WEIGHTS.morning });
+  if (isBored(state, clock.now)) weighted.push({ id: 'idle-bored', weight: IDLE_WEIGHTS.bored });
   if (weather) weighted.push({ id: 'idle-weather', weight: IDLE_WEIGHTS.weather });
   if (holiday) weighted.push({ id: 'idle-holiday', weight: IDLE_WEIGHTS.holiday });
   const choices = weighted.filter(item => item.id !== state.lastIdleId);
@@ -296,7 +415,7 @@ export function weatherLookPhrase(look: WeatherLook): string {
   return 'Cold enough for a little scarf.';
 }
 
-export function idleMomentCopy(id: string, scene: { look: WeatherLook | null; holiday: HolidayOutfit | null }): { title: string; detail: string } | null {
+export function idleMomentCopy(id: string, scene: { look: WeatherLook | null; holiday: HolidayOutfit | null; season?: SeasonLook | null }): { title: string; detail: string } | null {
   if (id === 'idle-weather') {
     if (scene.look === 'umbrella') return { title: 'Rainy-day umbrella', detail: 'Real rain outside. He brought a little umbrella and is keeping his panels dry.' };
     if (scene.look === 'sunglasses') return { title: 'Sunny-day sunglasses', detail: 'It is bright and warm out there. Tiny sunglasses, maximum cool.' };
@@ -307,6 +426,13 @@ export function idleMomentCopy(id: string, scene: { look: WeatherLook | null; ho
     if (scene.holiday === 'santa') return { title: 'December Santa hat', detail: 'A soft Santa hat for December. He is on the nice list, obviously.' };
     if (scene.holiday === 'pumpkin') return { title: 'October pumpkin glow', detail: 'October gets a little jack-o’-lantern and a tiny orange bow. Spooky only in the gentlest way.' };
     if (scene.holiday === 'party') return { title: 'A birthday party hat', detail: 'It is a very important birthday. The party hat is on, and the celebration is small and sweet.' };
+  }
+  if (id === 'idle-season') {
+    if (scene.season === 'leaves') return { title: 'Autumn at the window', detail: 'Leaves drift past the porthole. He follows the reddest one all the way down.' };
+    if (scene.season === 'snow') return { title: 'Winter at the window', detail: 'Soft snow crosses the stars. He watches every flake like a tiny visitor.' };
+    if (scene.season === 'fireflies') return { title: 'Summer night lights', detail: 'Fireflies blink beyond the glass. His lens blinks back, very politely.' };
+    if (scene.season === 'breeze') return { title: 'A warm summer breeze', detail: 'The afternoon is bright and lazy. A few warm motes drift by the porthole.' };
+    return { title: 'Spring at the window', detail: 'Blossoms and a little rain. He saves the prettiest petal with his eyes.' };
   }
   return null;
 }
@@ -328,6 +454,23 @@ export function idleTune(id: string): IdleNote[] | null {
   }
   if (id === 'idle-sleepy') {
     return [13.4, 16.1, 18.6].map(delay => ({ frequency: 860, delay, duration: 0.18, waveform: 'sine' as const, level: 0.01 }));
+  }
+  if (id === 'idle-hiccups') {
+    return [1.6, 3.8, 6.2].map(delay => ({ frequency: 540, delay, duration: 0.08, waveform: 'sine' as const, level: 0.016 }));
+  }
+  if (id === 'idle-echo') {
+    return [
+      { frequency: 520, delay: 0.5, duration: 0.16, waveform: 'sine', level: 0.02 },
+      { frequency: 520, delay: 1.25, duration: 0.28, waveform: 'sine', level: 0.007 },
+      { frequency: 640, delay: 3.1, duration: 0.18, waveform: 'triangle', level: 0.03 },
+      { frequency: 640, delay: 4.0, duration: 0.32, waveform: 'sine', level: 0.012 },
+    ];
+  }
+  if (id === 'idle-morning') {
+    return [{ frequency: 392, delay: 14, duration: 0.22, waveform: 'sine', level: 0.014 }];
+  }
+  if (id === 'idle-bubbles') {
+    return [{ frequency: 880, delay: 12.5, duration: 0.08, waveform: 'sine', level: 0.01 }];
   }
   return null;
 }
