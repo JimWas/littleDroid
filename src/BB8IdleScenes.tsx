@@ -191,7 +191,7 @@ function Confetti() {
 
 function SeasonWindow({ look }: { look: SeasonLook }) {
   const leaves = ['#d07a4a', '#c45b4e', '#e0a15a', '#a85a3e'];
-  return <g clipPath="url(#bb8-rain-window)" aria-label="The season outside the porthole">
+  return <svg x="607" y="73" width="240" height="208" viewBox="607 73 240 208" aria-label="The season outside the porthole">
     {look === 'leaves' && <>
       <path d="M690 150 q14 8 2 18 q-16-6-2-18" fill="#d07a4a"/><path d="M760 190 q12 8 2 16 q-14-6-2-16" fill="#c45b4e"/><path d="M810 140 q10 6 0 14 q-12-4 0-14" fill="#e0a15a"/>
       {[0, 1, 2, 3, 4, 5].map(i => <path key={i} className="bb8-leaf" d={`M${624 + (i * 32) % 190} 92 q10 6 4 16 q-12-4-4-16`} fill={leaves[i % 4]} style={{ animationDelay: `${i * 0.45}s` }}/>)}
@@ -207,7 +207,7 @@ function SeasonWindow({ look }: { look: SeasonLook }) {
       {[0, 1, 2].map(i => <path key={`r${i}`} className="bb8-spring-rain" d={`M${660 + i * 48} 150 l-3 14`} stroke="#d5ebe6" strokeWidth="2"/>)}
     </>}
     {look === 'breeze' && [0, 1, 2, 3, 4].map(i => <circle key={i} className="bb8-mote" cx={650 + i * 34} cy={130 + (i % 3) * 28} r={i % 2 ? 2.5 : 1.6} fill="#f6e2ae" style={{ animationDelay: `${i * 0.35}s` }}/>)}
-  </g>;
+  </svg>;
 }
 function PlantPal({ stage }: { stage: PlantStage }) {
   const height = [16, 30, 46, 62, 76][stage];
@@ -274,10 +274,10 @@ export function IdleBehaviorProps({ id }: { id: string }) {
       </g>
     </g>}
     {id === 'idle-season' && <SeasonWindow look={season}/>}
-    {id === 'idle-nightlight' && <g clipPath="url(#bb8-rain-window)" aria-label="Stars and a shooting star">
+    {id === 'idle-nightlight' && <svg x="607" y="73" width="240" height="208" viewBox="607 73 240 208" aria-label="Stars and a shooting star">
       {[[660, 130], [710, 170], [760, 120], [800, 200], [690, 220]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1.6 : 1} fill="#f4efe0"/>)}
       <path className="bb8-shooting" d="M640 110 l46 18" stroke="#f7f1d8" strokeWidth="2"/>
-    </g>}
+    </svg>}
     {id === 'idle-hiccups' && <text className="bb8-hic-word" x="360" y="190" fill="#f3e2c0" fontFamily="system-ui" fontSize="18">hic!</text>}
     {id === 'idle-sweep' && <g className="bb8-idle-broom" aria-label="A tiny broom">
       <path d="M600 360 l18 48" stroke="#c6b48e" strokeWidth="4"/>
