@@ -7,6 +7,7 @@ import {
   SCENE_HEIGHT,
   SCENE_WIDTH,
   itemHandleCorners,
+  itemHitShapes,
   itemsFrontToBack,
   layoutItem,
   movePlacement,
@@ -22,9 +23,15 @@ import {
   type RoomPoint,
 } from './nurseryRoomLayout';
 
-type Drag =
-  | { kind: 'move'; id: RoomItemId; origin: RoomPlacement; start: RoomPoint; snapshot: NurseryLayout }
-  | { kind: 'resize'; id: RoomItemId; corner: ResizeCorner; origin: RoomPlacement; snapshot: NurseryLayout };
+type Drag = {
+  pointerId: number;
+  kind: 'move' | 'resize';
+  id: RoomItemId;
+  origin: RoomPlacement;
+  snapshot: NurseryLayout;
+  start?: RoomPoint;
+  corner?: ResizeCorner;
+};
 
 function clientToScene(svg: SVGSVGElement, clientX: number, clientY: number): RoomPoint | null {
   const matrix = svg.getScreenCTM();
@@ -114,34 +121,37 @@ export default function NurseryRoomEditor({ layout, committed, sceneRef, feedRef
   }
 
   function beginMove(event: ReactPointerEvent<SVGPolygonElement>, id: RoomItemId) {
+    if (drag.current && drag.current.pointerId !== event.pointerId) return;
     const point = scenePoint(event);
     if (!point) return;
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
     setSelected(id);
-    drag.current = { kind: 'move', id, origin: layoutItem(layoutRef.current, id), start: point, snapshot: layoutRef.current };
+    drag.current = { pointerId: event.pointerId, kind: 'move', id, origin: layoutItem(layoutRef.current, id), start: point, snapshot: layoutRef.current };
   }
 
   function beginResize(event: ReactPointerEvent<HTMLButtonElement>, corner: ResizeCorner) {
+    if (drag.current && drag.current.pointerId !== event.pointerId) return;
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { kind: 'resize', id: selected, corner, origin: layoutItem(layoutRef.current, selected), snapshot: layoutRef.current };
+    drag.current = { pointerId: event.pointerId, kind: 'resize', id: selected, corner, origin: layoutItem(layoutRef.current, selected), snapshot: layoutRef.current };
   }
 
   function updateDrag(event: ReactPointerEvent<Element>) {
     const active = drag.current;
     const point = scenePoint(event);
-    if (!active || !point) return;
+    if (!active || active.pointerId !== event.pointerId || !point) return;
     const local = pointerInItemSpace(active.snapshot, active.id, point);
     const next = active.kind === 'move'
-      ? movePlacement(active.origin, local.x - pointerInItemSpace(active.snapshot, active.id, active.start).x, local.y - pointerInItemSpace(active.snapshot, active.id, active.start).y, snapRef.current)
-      : resizeFromCorner(active.origin, active.corner, local);
+      ? movePlacement(active.origin, local.x - pointerInItemSpace(active.snapshot, active.id, active.start ?? point).x, local.y - pointerInItemSpace(active.snapshot, active.id, active.start ?? point).y, snapRef.current)
+      : resizeFromCorner(active.origin, active.corner ?? 0, local);
     onLayout(replacePlacement(layoutRef.current, next));
   }
 
   function endDrag(event: ReactPointerEvent<Element>) {
+    if (!drag.current || drag.current.pointerId !== event.pointerId) return;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     drag.current = null;
   }
@@ -173,10 +183,10 @@ export default function NurseryRoomEditor({ layout, committed, sceneRef, feedRef
         {Array.from({ length: SCENE_WIDTH / 40 + 1 }, (_, index) => <line key={`v${index}`} x1={index * 40} y1={0} x2={index * 40} y2={SCENE_HEIGHT} stroke="#f6f1e2" strokeWidth={1} opacity={.35}/>)}
         {Array.from({ length: Math.floor(SCENE_HEIGHT / 40) + 1 }, (_, index) => <line key={`h${index}`} x1={0} y1={index * 40} x2={SCENE_WIDTH} y2={index * 40} stroke="#f6f1e2" strokeWidth={1} opacity={.35}/>)}
       </g>}
-      {[...frontToBack].reverse().map(id => {
-        const points = itemHandleCorners(layout, id).map(corner => `${corner.x},${corner.y}`).join(' ');
-        return <polygon key={id} className="bb8-room-hit" data-room-hit={id} points={points} fill="rgba(255,255,255,0.001)" onPointerDown={event => beginMove(event, id)} onPointerMove={updateDrag} onPointerUp={endDrag} onPointerCancel={endDrag}/>;
-      })}
+      {[...frontToBack].reverse().flatMap(id => itemHitShapes(layout, id).map((corners, index) => {
+        const points = corners.map(corner => `${corner.x},${corner.y}`).join(' ');
+        return <polygon key={`${id}-${index}`} className="bb8-room-hit" data-room-hit={id} points={points} fill="rgba(255,255,255,0.001)" onPointerDown={event => beginMove(event, id)} onPointerMove={updateDrag} onPointerUp={endDrag} onPointerCancel={endDrag}/>;
+      }))}
       <polygon points={handles.map(corner => `${corner.x},${corner.y}`).join(' ')} fill="none" stroke="#f3e2b4" strokeWidth={2} strokeDasharray="7 5" pointerEvents="none"/>
     </svg>}
     {box && handles.map((corner, index) => <button key={index} type="button" className="bb8-room-handle" style={{ left: box.left + (corner.x / SCENE_WIDTH) * box.width, top: box.top + (corner.y / SCENE_HEIGHT) * box.height, transform: 'translate(-50%, -50%)', cursor: cursors[index] }} aria-label={`Resize ${ROOM_ITEM_LABELS[selected]}`} onPointerDown={event => beginResize(event, index as ResizeCorner)} onPointerMove={updateDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><span/></button>)}

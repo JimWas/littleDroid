@@ -176,7 +176,8 @@ export function parseNurseryLayout(input: unknown): NurseryLayout {
   if (typeof input === 'string') {
     try { source = JSON.parse(input) as unknown; } catch { source = null; }
   }
-  const record = source && typeof source === 'object' ? source as { items?: unknown } : {};
+  const record = source && typeof source === 'object' ? source as { version?: unknown; items?: unknown } : {};
+  if ('version' in record && record.version !== NURSERY_LAYOUT_VERSION) return defaultNurseryLayout();
   const byId = new Map<RoomItemId, Partial<RoomPlacement>>();
   if (Array.isArray(record.items)) {
     for (const entry of record.items) {
@@ -220,29 +221,104 @@ export function readRoomEditor(search: string): boolean {
   return value === '1' || value === 'true';
 }
 
-function parseDraft(draft: string): NurseryLayout | null {
+export type LayoutStamp = Partial<Record<RoomItemId, number>>;
+
+export type LayoutDraft = {
+  layout: NurseryLayout;
+  updated: LayoutStamp;
+};
+
+export function committedFingerprint(committed: unknown): string {
+  return serializeNurseryLayout(parseNurseryLayout(committed));
+}
+
+function readStamps(value: unknown): LayoutStamp {
+  if (!value || typeof value !== 'object') return {};
+  const stamps: LayoutStamp = {};
+  for (const id of ROOM_ITEM_IDS) {
+    const stamp = (value as Record<string, unknown>)[id];
+    if (typeof stamp === 'number' && Number.isFinite(stamp)) stamps[id] = stamp;
+  }
+  return stamps;
+}
+
+export function serializeLayoutDraft(layout: NurseryLayout, committed: unknown, updated: LayoutStamp = {}): string {
+  const stamps = readStamps(updated);
+  return JSON.stringify({
+    version: NURSERY_LAYOUT_VERSION,
+    base: committedFingerprint(committed),
+    updated: Object.fromEntries(ROOM_ITEM_IDS.filter(id => stamps[id] !== undefined).map(id => [id, stamps[id]])),
+    layout: JSON.parse(serializeNurseryLayout(layout)) as NurseryLayout,
+  });
+}
+
+/** A draft is kept only when it was saved against the committed layout open now. */
+export function parseLayoutDraft(draft: string, committed: unknown): LayoutDraft | null {
   try {
-    const value = JSON.parse(draft) as { version?: unknown };
-    if (!value || typeof value !== 'object' || value.version !== NURSERY_LAYOUT_VERSION) return null;
-    return parseNurseryLayout(value);
+    const value = JSON.parse(draft) as { version?: unknown; base?: unknown; updated?: unknown; layout?: unknown };
+    if (!value || typeof value !== 'object' || value.version !== NURSERY_LAYOUT_VERSION || typeof value.base !== 'string') return null;
+    if (value.base !== committedFingerprint(committed)) return null;
+    return { layout: parseNurseryLayout(value.layout), updated: readStamps(value.updated) };
   } catch {
     return null;
   }
+}
+
+export function mergeLayoutDrafts(local: LayoutDraft, remote: LayoutDraft): LayoutDraft {
+  const updated: LayoutStamp = {};
+  const items = ROOM_ITEM_IDS.map(id => {
+    const localAt = local.updated[id] ?? 0;
+    const remoteAt = remote.updated[id] ?? 0;
+    updated[id] = Math.max(localAt, remoteAt);
+    return layoutItem(remoteAt > localAt ? remote.layout : local.layout, id);
+  });
+  return { layout: { version: NURSERY_LAYOUT_VERSION, items }, updated };
+}
+
+export function layoutsEqual(left: NurseryLayout, right: NurseryLayout): boolean {
+  return serializeNurseryLayout(left) === serializeNurseryLayout(right);
 }
 
 /** Visitors always get the committed file. A draft is only consulted in edit mode. */
 export function layoutForVisit(search: string, draft: string | null, committed: unknown): NurseryLayout {
   const base = parseNurseryLayout(committed);
   if (!readRoomEditor(search) || draft === null) return base;
-  return parseDraft(draft) ?? base;
+  return parseLayoutDraft(draft, committed)?.layout ?? base;
+}
+
+export function loadEditorState(editing: boolean, committed: unknown, storage: DraftStorage | null): LayoutDraft {
+  const layout = parseNurseryLayout(committed);
+  if (!editing || !storage) return { layout, updated: {} };
+  const raw = readLayoutDraft(storage);
+  return (raw ? parseLayoutDraft(raw, committed) : null) ?? { layout, updated: {} };
 }
 
 export function readLayoutDraft(storage: DraftStorage): string | null {
   try { return storage.getItem(NURSERY_LAYOUT_DRAFT_KEY); } catch { return null; }
 }
 
-export function writeLayoutDraft(storage: DraftStorage, layout: NurseryLayout): void {
-  try { storage.setItem(NURSERY_LAYOUT_DRAFT_KEY, serializeNurseryLayout(layout)); } catch { /* The draft is only a convenience while editing. */ }
+export function openLayoutStorage(getStorage: () => DraftStorage): DraftStorage | null {
+  try {
+    const storage = getStorage();
+    storage.getItem(NURSERY_LAYOUT_DRAFT_KEY);
+    return storage;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLayoutDraft(storage: DraftStorage, layout: NurseryLayout, committed: unknown, updated: LayoutStamp = {}): { saved: boolean; layout: NurseryLayout; updated: LayoutStamp } {
+  const local = { layout, updated: readStamps(updated) };
+  try {
+    const existing = readLayoutDraft(storage);
+    const remote = existing ? parseLayoutDraft(existing, committed) : null;
+    const merged = remote ? mergeLayoutDrafts(local, remote) : local;
+    const text = serializeLayoutDraft(merged.layout, committed, merged.updated);
+    if (existing !== text) storage.setItem(NURSERY_LAYOUT_DRAFT_KEY, text);
+    return { saved: true, layout: merged.layout, updated: merged.updated };
+  } catch {
+    return { saved: false, layout, updated: local.updated };
+  }
 }
 
 export function clearLayoutDraft(storage: DraftStorage): void {
@@ -335,10 +411,16 @@ export function pointInCorners(point: RoomPoint, corners: RoomPoint[]): boolean 
   return inside;
 }
 
-export function hitsItem(layout: NurseryLayout, id: RoomItemId, point: RoomPoint): boolean {
-  if (pointInCorners(point, itemHandleCorners(layout, id))) return true;
+export function itemHitShapes(layout: NurseryLayout, id: RoomItemId): RoomPoint[][] {
   const matrix = itemWorldMatrix(layout, id);
-  return (ROOM_ANCHORS[id].extra ?? []).some(extra => pointInCorners(point, boxCorners(extra.x, extra.y, extra.width, extra.height, matrix)));
+  const anchor = ROOM_ANCHORS[id];
+  const shapes = [boxCorners(anchor.cx - anchor.width / 2, anchor.cy - anchor.height / 2, anchor.width, anchor.height, matrix)];
+  for (const extra of anchor.extra ?? []) shapes.push(boxCorners(extra.x, extra.y, extra.width, extra.height, matrix));
+  return shapes;
+}
+
+export function hitsItem(layout: NurseryLayout, id: RoomItemId, point: RoomPoint): boolean {
+  return itemHitShapes(layout, id).some(corners => pointInCorners(point, corners));
 }
 
 function hitRank(layout: NurseryLayout, id: RoomItemId): number {
@@ -380,13 +462,16 @@ export function resizeFromCorner(start: RoomPlacement, corner: ResizeCorner, poi
   const [ox, oy] = CORNER_SIGNS[(corner + 2) % 4];
   const dragged = { x: anchor.cx + sx * hw, y: anchor.cy + sy * hh };
   const opposite = { x: anchor.cx + ox * hw, y: anchor.cy + oy * hh };
-  const oppositeWorld = applyMatrix(placementMatrix(anchor, start), opposite.x, opposite.y);
-  const spanX = dragged.x - opposite.x;
-  const spanY = dragged.y - opposite.y;
-  if (spanX === 0 || spanY === 0) return start;
-  const rawX = (pointer.x - oppositeWorld.x) / spanX;
-  const rawY = (pointer.y - oppositeWorld.y) / spanY;
-  const scale = clampScale((Math.abs(rawX) + Math.abs(rawY)) / 2);
+  const matrix = placementMatrix(anchor, start);
+  const oppositeWorld = applyMatrix(matrix, opposite.x, opposite.y);
+  const draggedWorld = applyMatrix(matrix, dragged.x, dragged.y);
+  const dirX = draggedWorld.x - oppositeWorld.x;
+  const dirY = draggedWorld.y - oppositeWorld.y;
+  const length = dirX * dirX + dirY * dirY;
+  if (length < 1e-8 || start.scale === 0) return start;
+  // Uniform scale follows the pointer's projection along the corner diagonal, so one axis cannot drag the handle backward.
+  const along = ((pointer.x - oppositeWorld.x) * dirX + (pointer.y - oppositeWorld.y) * dirY) / length;
+  const scale = clampScale(start.scale * along);
   const signed = start.flip ? -scale : scale;
   return {
     ...start,
@@ -394,6 +479,29 @@ export function resizeFromCorner(start: RoomPlacement, corner: ResizeCorner, poi
     x: oppositeWorld.x - signed * (opposite.x - anchor.cx) - anchor.cx,
     y: oppositeWorld.y - scale * (opposite.y - anchor.cy) - anchor.cy,
   };
+}
+
+const DROID_SURPRISES = new Set([
+  'surprise-camera-gift',
+  'surprise-costume-mixup',
+  'surprise-blanket-hide',
+  'surprise-delivery',
+  'surprise-quiet-kindness',
+  'surprise-photo-pose',
+  'surprise-sleepy-thanks',
+  'surprise-planet-postcard',
+  'surprise-bubble-heart',
+  'surprise-moon-bloom',
+  'surprise-puppet-show',
+  'surprise-prism-rainbow',
+  'surprise-backwards-concert',
+  'surprise-precious-repair',
+  'surprise-tiny-museum',
+]);
+
+/** Props drawn on BB-8 follow the crib. Room-wide banners and the porthole stay where they are. */
+export function surpriseFollowsDroid(id: string): boolean {
+  return DROID_SURPRISES.has(id);
 }
 
 export function restackPlacement(layout: NurseryLayout, id: RoomItemId, direction: 'forward' | 'back'): NurseryLayout {

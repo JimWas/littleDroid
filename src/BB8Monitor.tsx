@@ -30,7 +30,7 @@ import { IdlePortholeProps, IdleSceneProvider, useIdleWeather } from './BB8IdleS
 import NurseryRoomEditor from './NurseryRoomEditor';
 import committedNurseryJson from './nurseryRoomLayout.json';
 import { RoomItem, RoomOffset, RoomStack } from './RoomPlacement';
-import { CRIB_NESTED_IDS, FIXED_LAYER_Z, layoutForVisit, layoutItem, paintsBeforeCribQuilt, parseNurseryLayout, readLayoutDraft, readRoomEditor, writeLayoutDraft, type NurseryLayout, type RoomItemId } from './nurseryRoomLayout';
+import { CRIB_NESTED_IDS, FIXED_LAYER_Z, NURSERY_LAYOUT_DRAFT_KEY, ROOM_ITEM_IDS, layoutItem, layoutsEqual, loadEditorState, mergeLayoutDrafts, openLayoutStorage, paintsBeforeCribQuilt, parseLayoutDraft, parseNurseryLayout, readRoomEditor, writeLayoutDraft, type LayoutStamp, type NurseryLayout, type RoomItemId } from './nurseryRoomLayout';
 import { considerIdleBehavior, clockFromDate, holidayOutfitFor, idleDurationMs, idleMomentCopy, idleTune, readIdlePreview, seasonLook, weatherLookPhrase, type IdleBehaviorId, type IdleScheduleState } from './BB8IdleBehaviors';
 
 import { advanceBattery, readBattery, saveBattery } from './BB8Battery';
@@ -339,8 +339,53 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const sceneRef = useRef<SVGSVGElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
   const roomEditing = readRoomEditor(window.location.search);
-  const [roomLayout, setRoomLayout] = useState<NurseryLayout>(() => layoutForVisit(window.location.search, roomEditing ? readLayoutDraft(window.localStorage) : null, committedRoomLayout));
-  useEffect(() => { if (roomEditing) writeLayoutDraft(window.localStorage, roomLayout); }, [roomEditing, roomLayout]);
+  const [roomLayout, setRoomLayout] = useState<NurseryLayout>(() => loadEditorState(roomEditing, committedRoomLayout, roomEditing ? openLayoutStorage(() => window.localStorage) : null).layout);
+  const draftStamps = useRef<LayoutStamp>(loadEditorState(roomEditing, committedRoomLayout, roomEditing ? openLayoutStorage(() => window.localStorage) : null).updated);
+  const roomLayoutRef = useRef(roomLayout);
+  roomLayoutRef.current = roomLayout;
+  const draftWarning = useRef(false);
+  function updateRoomLayout(next: NurseryLayout) {
+    const now = Date.now();
+    const stamps = { ...draftStamps.current };
+    for (const id of ROOM_ITEM_IDS) {
+      const before = layoutItem(roomLayoutRef.current, id);
+      const after = layoutItem(next, id);
+      if (before.x !== after.x || before.y !== after.y || before.scale !== after.scale || before.flip !== after.flip || before.z !== after.z) stamps[id] = now;
+    }
+    draftStamps.current = stamps;
+    setRoomLayout(next);
+  }
+  useEffect(() => {
+    if (!roomEditing) return;
+    const storage = openLayoutStorage(() => window.localStorage);
+    if (!storage) {
+      if (!draftWarning.current) {
+        draftWarning.current = true;
+        setMessage('This browser is not keeping an edit draft. Export before you refresh.');
+      }
+      return;
+    }
+    const result = writeLayoutDraft(storage, roomLayout, committedRoomLayout, draftStamps.current);
+    if (!result.saved && !draftWarning.current) {
+      draftWarning.current = true;
+      setMessage('The edit draft could not be saved. Export before you refresh.');
+    }
+    if (result.saved) draftStamps.current = result.updated;
+    if (result.saved && !layoutsEqual(result.layout, roomLayout)) setRoomLayout(result.layout);
+  }, [roomEditing, roomLayout]);
+  useEffect(() => {
+    if (!roomEditing) return;
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== NURSERY_LAYOUT_DRAFT_KEY || !event.newValue) return;
+      const remote = parseLayoutDraft(event.newValue, committedRoomLayout);
+      if (!remote) return;
+      const merged = mergeLayoutDrafts({ layout: roomLayoutRef.current, updated: draftStamps.current }, remote);
+      draftStamps.current = merged.updated;
+      if (!layoutsEqual(merged.layout, roomLayoutRef.current)) setRoomLayout(merged.layout);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [roomEditing]);
   const audioRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const musicVoices = useRef(new Set<{ oscillator: OscillatorNode; gain: GainNode }>());
@@ -956,7 +1001,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
             <div className="bb8-feed-top"><span className="bb8-feed-badge"><span className="bb8-status-dot"/> {night ? 'NIGHT VISION' : danceMode ? 'LIVING ROOM SESSIONS' : playdate.present ? 'DROID PLAYDATE' : visiting.length ? 'BUDDY VISIT' : 'NURSERY VIEW'}</span><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString([], { hour12: false })} <small>LOCAL</small></time></div>
             <div className="bb8-feed-bottom"><span><Moon size={15}/> {status.title}</span><div className="bb8-view-buttons">{theatre && !fullscreen && <button onClick={() => setTheatre(false)} aria-label="Exit theatre mode" title="Exit theatre mode"><Minimize2 size={18}/></button>}<button onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : theatre ? 'Open fullscreen' : 'Open theatre mode'} title={fullscreen ? 'Exit fullscreen' : theatre ? 'Fullscreen' : 'Theatre mode'}>{fullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button></div></div>
             <span className="bb8-camera-corner bb8-corner-left"/><span className="bb8-camera-corner bb8-corner-right"/>
-            {roomEditing && !danceMode && <NurseryRoomEditor layout={roomLayout} committed={committedRoomLayout} sceneRef={sceneRef} feedRef={feedRef} onLayout={setRoomLayout} onMessage={setMessage}/>}
+            {roomEditing && !danceMode && <NurseryRoomEditor layout={roomLayout} committed={committedRoomLayout} sceneRef={sceneRef} feedRef={feedRef} onLayout={updateRoomLayout} onMessage={setMessage}/>}
           </div>
           <BB8Terminal droidName={droidName} event={log[0]} status={status.title} lullaby={lullaby} night={night} onHello={sayHello} onLullaby={toggleLullaby} onNight={() => setNight(!night)}/>
           <div className="bb8-controls"><button className={sound ? 'is-active' : ''} onClick={toggleSound} disabled={danceMode} aria-pressed={sound && !danceMode}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span>Sound <small>{danceMode ? 'resting' : sound ? 'on' : 'off'}</small></span></button><button className={night ? 'is-active' : ''} onClick={() => setNight(!night)} aria-pressed={night}>{night ? <Sun size={19}/> : <Moon size={19}/>}<span>Night vision</span></button><button onClick={saveSnapshot}><Camera size={19}/><span>Snapshot</span></button><div className="bb8-controls-note"><span className="bb8-status-dot"/> {danceMode ? dancePlaying ? 'Mellow house playing' : 'A quiet sway together' : lullaby ? 'Lullaby playing' : 'All cozy here'}</div></div>
