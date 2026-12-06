@@ -160,12 +160,32 @@ export const littleActivities = [
   { id: 'surprise-precious-repair', label: 'A precious toy repair', title: 'One little wheel, two helping friends', detail: 'A favorite toy loses a wheel. Together they fit it back, test a gentle roll, and tuck the brave little patient in for recovery.' },
   { id: 'surprise-tiny-museum', label: 'Their tiny museum', title: 'Ordinary treasures, extraordinary pride', detail: 'Three ordinary discoveries become a miniature museum: a rock, a leaf, and a shiny bolt. A proud little tour for their favorite human.' },
   { id: 'surprise-night-garden', label: 'A secret nighttime garden', title: 'A meadow in their little galaxy', detail: 'The nursery softly dims. Handmade paper flowers glow like a tiny alien meadow. Nothing to finish, just a quiet moment of wonder.' },
+  { id: 'idle-sleepy', label: 'Sleepy cycle', title: 'A tiny yawn, then a tiny nap', detail: 'His lens grows heavy. A yawn, a few soft z-beeps, and a little doze. Then he wakes, stretches, and is ready for one more small adventure.' },
+  { id: 'idle-weather', label: 'Dressed for the weather', title: 'He checked the sky for you', detail: 'A little look at the real weather outside. Rain gets an umbrella, a hot sunny day gets sunglasses, and cold or snow gets a tiny scarf.' },
+  { id: 'idle-dance', label: 'Dance break', title: 'A song popped into his circuits', detail: 'Nobody asked. He just had to bop, spin, and beep along to a very short tune.' },
+  { id: 'idle-sneeze', label: 'A surprise sneeze', title: 'Achoo! Excuse his head', detail: 'A dust bunny drifted by. One enormous sneeze, his head hopped up for a moment, and then everything settled back where it belongs.' },
+  { id: 'idle-chase', label: 'Chasing a little visitor', title: 'Wait for me, tiny friend', detail: 'A butterfly or a bouncing ball wandered in. He wobbles after it with great determination, and sometimes a small tumble.' },
+  { id: 'idle-holiday', label: 'Holiday outfit', title: 'Dressed for a special day', detail: 'A Santa hat in December, a jack-o’-lantern glow in October, and a party hat on a very important birthday.' },
+  { id: 'idle-daydream', label: 'A little daydream', title: 'Lost in a happy thought', detail: 'A thought bubble appears: stars, a brave friend named Rey, or a well-loved oil can. He watches it with a fond little lens.' },
+  { id: 'idle-selfcare', label: 'Polish and puddle', title: 'A shine, then a proud little look', detail: 'He polishes his panels until they gleam, then admires the result in a tiny puddle. Very handsome. Very orange.' },
+  { id: 'idle-season', label: 'Season at the window', title: 'The year goes by the porthole', detail: 'Leaves in autumn, snow in winter, fireflies on summer nights, and spring blossoms with a little rain. He watches whichever one today brought.' },
+  { id: 'idle-nightlight', label: 'Night-light glow', title: 'A soft glow for the stars', detail: 'After dark his lens dims to a gentle glow. He watches the stars, and sometimes one of them dashes by.' },
+  { id: 'idle-hiccups', label: 'Little hiccups', title: 'Hic! …hic! …there', detail: 'A few tiny hiccups bounce him on the mattress. A careful shake, and his circuits settle down.' },
+  { id: 'idle-sweep', label: 'Spring cleaning', title: 'A very small tidy', detail: 'He rolls along with a tiny broom, nudging crumbs of pretend dust into a neater little pile.' },
+  { id: 'idle-bubbles', label: 'Soap bubbles', title: 'One for the antenna', detail: 'Bubbles float up from nowhere. He tries to catch one on his antenna. Pop! A very successful mission.' },
+  { id: 'idle-plant', label: 'Plant buddy', title: 'Water for a patient friend', detail: 'His potted plant has been growing for real days. He gives it a little drink and checks every new leaf.' },
+  { id: 'idle-doodle', label: 'A wobbly drawing', title: 'Look what he made', detail: 'A careful line, a wobbly shape, then he holds the picture up. Clearly a masterpiece.' },
+  { id: 'idle-echo', label: 'Echo game', title: 'Who beeped that beep?', detail: 'He beeps, hears it come back softer, and looks thoroughly puzzled. The next beep is a little louder, just to be sure.' },
+  { id: 'idle-morning', label: 'Morning routine', title: 'Stretch, then a sip of oil', detail: 'Around morning he wakes, has a long stretch, and sips from a tiny cup of oil. A very important breakfast.' },
+  { id: 'idle-bored', label: 'Bored little twirl', title: 'Nothing to do, so he twirls', detail: 'It has been quiet for a while. He gives one slow, thoughtful spin, then waits to see what happens next.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 
 export function pickLittleActivity(previous: LittleActivity | null, random = Math.random, context: { sleeping?: boolean; fullyCharged?: boolean; hasBuddies?: boolean; hasDroidFriend?: boolean; hasKeepsakes?: boolean; hasGarden?: boolean; projectFinished?: boolean } = {}): LittleActivity {
   const sleepy = ['dream-projecting', 'tiny-dreams', 'waking'];
   const eligible = littleActivities.filter(item => !['goodbye', 'welcome', 'surprise-welcome-home'].includes(item.id) && !item.id.startsWith('with-you-')
+    // Idle behaviors have their own clock, weather, and calendar. They must not join the random pool.
+    && !item.id.startsWith('idle-')
     && (context.sleeping === undefined || (context.sleeping ? sleepy.includes(item.id) : !sleepy.includes(item.id)))
     && (context.hasDroidFriend === true && context.sleeping !== true ? playdateActivities.includes(item.id) : !item.id.startsWith('playdate-'))
     && !surpriseUnavailableReason(item.id, context)
