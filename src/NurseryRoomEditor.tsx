@@ -43,13 +43,14 @@ function clientToScene(svg: SVGSVGElement, clientX: number, clientY: number): Ro
   return { x: local.x, y: local.y };
 }
 
-export default function NurseryRoomEditor({ layout, committed, sceneRef, feedRef, onLayout, onMessage }: {
+export default function NurseryRoomEditor({ layout, committed, sceneRef, feedRef, onLayout, onMessage, onClose }: {
   layout: NurseryLayout;
   committed: NurseryLayout;
   sceneRef: RefObject<SVGSVGElement | null>;
   feedRef: RefObject<HTMLDivElement | null>;
   onLayout: (layout: NurseryLayout) => void;
   onMessage: (text: string) => void;
+  onClose: () => void;
 }) {
   const [selected, setSelected] = useState<RoomItemId>('crib');
   const [snap, setSnap] = useState(true);
@@ -192,6 +193,7 @@ export default function NurseryRoomEditor({ layout, committed, sceneRef, feedRef
     {box && handles.map((corner, index) => <button key={index} type="button" className="bb8-room-handle" style={{ left: box.left + (corner.x / SCENE_WIDTH) * box.width, top: box.top + (corner.y / SCENE_HEIGHT) * box.height, transform: 'translate(-50%, -50%)', cursor: cursors[index] }} aria-label={`Resize ${ROOM_ITEM_LABELS[selected]}`} onPointerDown={event => beginResize(event, index as ResizeCorner)} onPointerMove={updateDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><span/></button>)}
     <div className="bb8-room-editor-bar" role="region" aria-label="Room editor">
       <strong>Room editor</strong>
+      <button type="button" onClick={onClose}>Done</button>
       <select aria-label="Furniture" value={selected} onChange={event => setSelected(event.target.value as RoomItemId)}>
         {ROOM_ITEM_IDS.map(id => <option key={id} value={id}>{ROOM_ITEM_LABELS[id]}</option>)}
       </select>
@@ -204,7 +206,7 @@ export default function NurseryRoomEditor({ layout, committed, sceneRef, feedRef
       <button type="button" aria-pressed={grid} onClick={() => setGrid(value => !value)}>Grid</button>
       <button type="button" onClick={() => void exportLayout()}>Export</button>
       <p className="bb8-room-editor-readout">{ROOM_ITEM_LABELS[selected]} · x {Math.round(selectedItem.x)} · y {Math.round(selectedItem.y)} · {Math.round(selectedItem.scale * 100)}%{selectedItem.flip ? ' · flipped' : ''}</p>
-      <p className="bb8-room-editor-note">Drag to move, corners to resize. Arrow keys nudge. Export copies the layout for {NURSERY_LAYOUT_PATH}.</p>
+      <p className="bb8-room-editor-note">Drag to move, corners to resize. Arrow keys nudge. This draft stays in your browser. Export copies {NURSERY_LAYOUT_PATH} for everyone else.</p>
     </div>
   </div>;
 }

@@ -221,6 +221,20 @@ export function readRoomEditor(search: string): boolean {
   return value === '1' || value === 'true';
 }
 
+/** `?edit=1` stays a shortcut. Closing the editor removes only that parameter. */
+export function withRoomEditorParam(search: string, editing: boolean): string {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  if (editing) params.set('edit', '1');
+  else params.delete('edit');
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
+
+/** The picture shows the committed file until the editor is open. A draft is private to that browser. */
+export function visibleNurseryLayout(editing: boolean, draftLayout: NurseryLayout, committed: unknown): NurseryLayout {
+  return editing ? draftLayout : parseNurseryLayout(committed);
+}
+
 export type LayoutStamp = Partial<Record<RoomItemId, number>>;
 
 export type LayoutDraft = {

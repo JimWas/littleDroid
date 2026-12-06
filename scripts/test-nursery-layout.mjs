@@ -29,6 +29,8 @@ import {
   parseNurseryLayout,
   placementTransform,
   readRoomEditor,
+  visibleNurseryLayout,
+  withRoomEditorParam,
   replacePlacement,
   resizeFromCorner,
   restackPlacement,
@@ -89,6 +91,12 @@ test('visitors ignore an edit draft, and an old draft cannot replace a newer com
   assert.equal(readRoomEditor('?night=1'), false);
   assert.equal(readRoomEditor('?edit=1'), true);
   assert.equal(readRoomEditor('edit=true'), true);
+  assert.equal(withRoomEditorParam('?night=1', true), '?night=1&edit=1');
+  assert.equal(withRoomEditorParam('?edit=1&night=1', false), '?night=1');
+  assert.equal(withRoomEditorParam('?edit=1', false), '');
+  const moved = replacePlacement(committed, { ...defaultPlacement('lamp'), x: 18 });
+  assert.equal(layoutsEqual(visibleNurseryLayout(false, moved, committed), committed), true);
+  assert.equal(layoutItem(visibleNurseryLayout(true, moved, committed), 'lamp').x, 18);
   const visitor = layoutForVisit('', draft, committed);
   const editing = layoutForVisit('?edit=1', draft, committed);
   assert.equal(layoutItem(visitor, 'crib').x, 0);
