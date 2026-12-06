@@ -13,7 +13,8 @@
     "test:buddies": "node --test scripts/test-space-buddies.mjs",
     "test:sounds": "node --test scripts/test-droid-sounds.mjs",
     "test:sound-studio": "node --test scripts/test-sound-studio.mjs",
-    "test:idle": "node --experimental-strip-types --test scripts/test-idle-behaviors.mjs"
+    "test:idle": "node --experimental-strip-types --test scripts/test-idle-behaviors.mjs",
+    "test:layout": "node --experimental-strip-types --test scripts/test-nursery-layout.mjs"
   },
   "dependencies": {
     "react": "^19.2.4",

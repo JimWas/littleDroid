@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "porthole",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 10
+    },
+    {
+      "id": "wall-frame",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 20
+    },
+    {
+      "id": "memory-shelf",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 30
+    },
+    {
+      "id": "mobile",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 60
+    },
+    {
+      "id": "crib",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 70
+    },
+    {
+      "id": "plush-right",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 10
+    },
+    {
+      "id": "plush-left",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 20
+    },
+    {
+      "id": "plush-foot",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 30
+    },
+    {
+      "id": "crib-frame",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 80
+    },
+    {
+      "id": "lamp",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 90
+    }
+  ]
+}

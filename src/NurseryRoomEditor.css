@@ -1,0 +1,25 @@
+.bb8-scene .bb8-room-slot{overflow:visible}
+.bb8-room-editor-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
+.bb8-room-editor-scene{position:absolute;overflow:visible;pointer-events:none}
+.bb8-room-editor-scene .bb8-room-hit{pointer-events:auto;cursor:grab;touch-action:none}
+.bb8-room-editor-scene .bb8-room-hit:active{cursor:grabbing}
+.bb8-room-editor-bar{position:absolute;z-index:5;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid #e4e1d4;border-radius:12px;background:#fffefaf2;color:#31443c;box-shadow:0 8px 24px #1c2b241f;pointer-events:auto;touch-action:manipulation;user-select:none}
+.bb8-room-editor-bar p{margin:0;font-size:11px;line-height:1.4}
+.bb8-room-editor-bar strong{font-size:11px;font-weight:650;letter-spacing:.04em}
+.bb8-room-editor-bar select,.bb8-room-editor-bar button{min-height:36px;border:1px solid #d5d8cc;border-radius:8px;background:#fff;color:#31443c;font:600 12px/1.2 inherit;padding:0 10px}
+.bb8-room-editor-bar button{cursor:pointer}
+.bb8-room-editor-bar button:hover,.bb8-room-editor-bar select:hover{border-color:#8eaa81}
+.bb8-room-editor-bar button[aria-pressed=true]{background:#e7f0e2;border-color:#6d8b62;color:#24402c}
+.bb8-room-editor-bar button:focus-visible,.bb8-room-editor-bar select:focus-visible{outline:3px solid #b65b32;outline-offset:2px}
+.bb8-room-editor-note{flex:1 1 220px;color:#5d6d62}
+.bb8-room-editor-readout{font-variant-numeric:tabular-nums;color:#6d7b70}
+.bb8-room-handle{position:absolute;z-index:6;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;touch-action:none;cursor:nwse-resize}
+.bb8-room-handle span{display:block;width:14px;height:14px;margin:11px;border:2px solid #fffaf0;border-radius:50%;background:#b65b32;box-shadow:0 1px 4px #1c2b2466}
+.bb8-room-handle:focus-visible{outline:3px solid #fff4e4;outline-offset:1px}
+@media (max-width:780px){
+  .bb8-room-editor-bar{top:8px;left:8px;right:8px;padding:6px;gap:5px}
+  .bb8-room-editor-note{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .bb8-room-editor-bar,.bb8-room-editor-bar *,.bb8-room-handle{transition:none;animation:none}
+}
