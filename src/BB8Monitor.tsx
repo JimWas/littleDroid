@@ -26,7 +26,11 @@ import { useBuddyVisits } from './BB8BuddyVisits';
 import { statusMoments } from './BB8StatusMoments';
 import { ActivityProps } from './BB8Activities';
 import { littleActivities, pickLittleActivity, type LittleActivity } from './BB8LittleActivities';
-import { IdleSceneProvider, useIdleWeather } from './BB8IdleScenes';
+import { IdlePortholeProps, IdleSceneProvider, useIdleWeather } from './BB8IdleScenes';
+import NurseryRoomEditor from './NurseryRoomEditor';
+import committedNurseryJson from './nurseryRoomLayout.json';
+import { RoomItem, RoomOffset, RoomStack } from './RoomPlacement';
+import { CRIB_NESTED_IDS, FIXED_LAYER_Z, layoutForVisit, layoutItem, paintsBeforeCribQuilt, parseNurseryLayout, readLayoutDraft, readRoomEditor, writeLayoutDraft, type NurseryLayout, type RoomItemId } from './nurseryRoomLayout';
 import { considerIdleBehavior, clockFromDate, holidayOutfitFor, idleDurationMs, idleMomentCopy, idleTune, readIdlePreview, seasonLook, weatherLookPhrase, type IdleBehaviorId, type IdleScheduleState } from './BB8IdleBehaviors';
 
 import { advanceBattery, readBattery, saveBattery } from './BB8Battery';
@@ -36,6 +40,12 @@ import { BB9EDefs } from './BB9EModel';
 import { droidProfiles, readResident, type DroidId } from './DroidProfiles';
 
 const SoundWorkshop = lazy(() => import('./DroidSoundWorkshop'));
+const committedRoomLayout = parseNurseryLayout(committedNurseryJson);
+const plushSpots: { id: RoomItemId; x: number; y: number; rotate: number }[] = [
+  { id: 'plush-right', x: 765, y: 414, rotate: 8 },
+  { id: 'plush-left', x: 245, y: 414, rotate: -8 },
+  { id: 'plush-foot', x: 670, y: 430, rotate: 5 },
+];
 
 type Activity = 'sleeping' | 'idle' | 'busy' | 'up';
 type Mood = Activity | 'dreaming' | 'wiggling' | 'hello';
@@ -88,7 +98,7 @@ function readLog(storageKey = 'bb8-care-log'): CareEvent[] {
   } catch { return []; }
 }
 
-function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, friends, wallPhoto, cribPhoto, pastime, visiting, leaving = [], resident = 'bb8', playmate = false, handshakePartner, world = {nickname:'',projectStage:0,keepsakes:[]} }: { windowBody?: SolarWindowId; world?: NurseryWorld; playmate?: boolean; handshakePartner?: HandshakePartner | null; resident?: DroidId; leaving?: string[]; visiting: string[]; pastime: LittleActivity | null; mood: Mood; activity: Activity; night: boolean; sceneRef: React.RefObject<SVGSVGElement | null>; friends: PlushFriend[]; wallPhoto?: string; cribPhoto?: string }) {
+function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, friends, wallPhoto, cribPhoto, pastime, visiting, leaving = [], resident = 'bb8', playmate = false, handshakePartner, world = {nickname:'',projectStage:0,keepsakes:[]}, layout }: { windowBody?: SolarWindowId; world?: NurseryWorld; playmate?: boolean; handshakePartner?: HandshakePartner | null; resident?: DroidId; leaving?: string[]; visiting: string[]; pastime: LittleActivity | null; mood: Mood; activity: Activity; night: boolean; sceneRef: React.RefObject<SVGSVGElement | null>; friends: PlushFriend[]; wallPhoto?: string; cribPhoto?: string; layout: NurseryLayout }) {
   const droidName = droidProfiles[resident].name;
   const learning = playmate || (pastime !== null && 'lesson' in pastime);
   // The camera visit belongs in front of the entire nursery, including the quilt and crib.
@@ -102,6 +112,28 @@ function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, friends
       </g>
       </g>
   );
+  const nestedDecor = (id: RoomItemId) => {
+    if (id === 'crib-frame') {
+      if (!cribPhoto) return null;
+      return <RoomOffset key={id} id="crib-frame" layout={layout}>
+        <g aria-label={`${droidName}'s crib portrait`}>
+          <path d="M472 534v19m16-19v19" stroke="#d8a574" strokeWidth="5" strokeLinecap="round"/>
+          <rect x="422" y="546" width="116" height="78" rx="5" fill="#c9bda2" stroke="#a99d87" strokeWidth="5"/>
+          <image href={cribPhoto} x="430" y="554" width="100" height="62" preserveAspectRatio="xMidYMid meet"/>
+        </g>
+      </RoomOffset>;
+    }
+    const index = plushSpots.findIndex(spot => spot.id === id);
+    const spot = plushSpots[index];
+    const friend = friends[index];
+    if (!spot || !friend) return null;
+    return <RoomOffset key={id} id={id} layout={layout}>
+      <g transform={`translate(${spot.x} ${spot.y}) rotate(${spot.rotate})`}>
+        <PlushAnimal friend={friend}/>
+        {(pastime?.id === 'tucking' || pastime?.id === 'comfort') && <g className="bb8-toy-quilt"><path d="M-33-14q33-12 66 0v35q-33 7-66 0z" fill="#a0bca9" stroke="#d5dfc7" strokeWidth="2"/><path d="M-24 0h48m-36-5v10m24-10v10" stroke="#dce6d0" strokeWidth="2"/></g>}
+      </g>
+    </RoomOffset>;
+  };
   return <svg ref={sceneRef} className={`bb8-scene ${night ? 'is-night' : ''} ${pastime?.id === 'playdate-talent' ? 'bb8-talent-show' : ''} ${pastime ? `bb8-moment-${pastime.id}` : ''} ${pastime?.id === 'secret-handshake' && handshakePartner ? `bb8-handshake-${handshakePartner}` : pastime?.id === 'buddy-greeting' && handshakePartner ? `bb8-greeting-${handshakePartner}` : ''}`} viewBox="0 0 960 650" role="img" aria-label={`${playmate ? 'BB-8 and BB-9E playing together; ' : ''}${droidName} ${mood === 'hello' ? 'waving hello' : pastime ? pastime.label.toLowerCase() : mood} in a softly lit spaceship nursery with ${friends.map(friend => `a stuffed ${friend.species}`).join(', ') || 'his cozy blanket'}${visiting.length ? `, visited by ${visiting.join(', ')}` : ''}`} xmlns="http://www.w3.org/2000/svg">
     <defs>
       {(resident === 'bb9e' || playmate) && <BB9EDefs/>}
@@ -114,63 +146,80 @@ function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, friends
       <filter id="bb8-shadow"><feDropShadow dx="0" dy="14" stdDeviation="12" floodOpacity=".2"/></filter>
       <clipPath id="bb8-rain-window"><rect x="607" y="73" width="240" height="208" rx="98"/></clipPath>
     </defs>
-    <rect width="960" height="650" fill="url(#bb8-wall)"/>
-    <path d="M0 451h960M73 0v451M887 0v451" stroke="#c1bba5" strokeOpacity=".14" strokeWidth="3"/>
-    <path d="M0 454h960v196H0z" fill="#50574f"/>
-    <path d="M0 525h960M0 598h960M200 454l-90 196m650-196 90 196" stroke="#b0b4a6" strokeOpacity=".1"/>
-    <rect x="592" y="58" width="270" height="238" rx="108" fill="#242e32" stroke="#91958b" strokeWidth="14"/>
-    <rect x="607" y="73" width="240" height="208" rx="98" fill="url(#bb8-sky)"/>
-    {[ [641,131], [687,97], [783,116], [822,167], [679,216], [771,245], [712,165], [808,215], [658,179] ].map(([x,y],i) => <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 2 : 1} fill="#e6e9d6" opacity=".7"/>)}
-    <SolarWindowBody key={windowBody} body={windowBody}/>
-    {(pastime?.id === 'ambient-cozy' || pastime?.id === 'rain' || pastime?.id === 'playdate-quiet' || pastime?.id === 'with-you-rain') && <g clipPath="url(#bb8-rain-window)" aria-label="Gentle pretend rain on the porthole"><rect x="607" y="73" width="240" height="208" fill="#8badb4" opacity=".15"/>{Array.from({length:16},(_,i)=><path key={i} className="bb8-window-droplet" d={`M${620+(i*37)%215} ${80+(i*29)%160}l-4 17`} stroke="#c4e0de" strokeWidth={i%3===0?3:2} opacity=".65" style={{animationDelay:`-${i*.7}s`,animationDuration:`${2+i%4}s`}}/>)}</g>}
-    <g transform="rotate(-5 177 157)">
-    <path d="M90 100h173v114H90z" fill="#c9bda2" stroke="#a99d87" strokeWidth="8"/>
-    {wallPhoto ? <image href={wallPhoto} x="97" y="107" width="159" height="100" preserveAspectRatio="xMidYMid meet"/> : <><path d="m130 183 32-46 23 28 25-33 30 51z" fill="#807e6c"/><circle cx="135" cy="128" r="12" fill="#e7a16b"/></>}
-    </g>
-    <MemoryShelf world={world}/>
-    {pastime && <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="back"/>}
-    <ellipse cx="443" cy="281" rx="420" ry="295" fill="url(#bb8-glow)"/>
-    <g className="bb8-mobile"><path d="M429 0v58m-91 34q91-69 182 0M340 90v68m88-100v79m90-47v88" stroke="#c6bba4" strokeWidth="2" fill="none"/>
-      <circle cx="340" cy="174" r="17" fill="#c19064"/><ellipse cx="340" cy="174" rx="29" ry="8" stroke="#e8d2ac" strokeWidth="3" fill="none" transform="rotate(-18 340 174)"/>
-      <path d="m428 135 5 12 13 1-10 9 3 13-11-7-12 7 3-13-10-9 14-1z" fill="#e0c78d"/>
-      <path d="M510 178a20 20 0 1 0 22 29 19 19 0 0 1-22-29" fill="#ccd3c0"/>
-    </g>
-    <g filter="url(#bb8-shadow)">
-      <path d="M136 386q343-72 688 0l-35 183H169z" fill="#a4967e"/>
-      <ellipse cx="480" cy="393" rx="349" ry="107" fill="#d1c7ae"/>
-      <ellipse cx="480" cy="394" rx="319" ry="87" fill="url(#bb8-bed)"/>
-      <ellipse cx="480" cy="394" rx="319" ry="87" fill="url(#bb8-fabric)"/>
-      <ellipse cx="468" cy="413" rx="133" ry="26" fill="#79827c" opacity=".28"/>
-      {pastime?.id !== 'camera' && !learning && droid}
-      {friends.map((friend, index) => <g key={friend.id} transform={`translate(${[765, 245, 670][index]} ${[414, 414, 430][index]}) rotate(${[8, -8, 5][index]})`}><PlushAnimal friend={friend}/>{(pastime?.id === 'tucking' || pastime?.id === 'comfort') && <g className="bb8-toy-quilt"><path d="M-33-14q33-12 66 0v35q-33 7-66 0z" fill="#a0bca9" stroke="#d5dfc7" strokeWidth="2"/><path d="M-24 0h48m-36-5v10m24-10v10" stroke="#dce6d0" strokeWidth="2"/></g>}</g>)}
-      {learning && droid}
-      <path d="M177 448q120-44 216-3t236 0q89-36 152 3l-15 70q-297 35-573 0z" fill="#7c9891"/>
-      <path d="M195 467q109-30 214 1t207-1q92-29 150-4" stroke="#a7bbb0" strokeWidth="3" fill="none"/>
-      <path d="M152 455q321 106 656 0l-7 29q-320 107-642 0z" fill="#c2b59a"/>
-      <path d="M182 488v72m74-51v60m75-47v52m75-46v51m75-48v50m75-54v52m75-60v57m75-72v65m71-89v75" stroke="#b6a88d" strokeWidth="9" strokeLinecap="round"/>
-      <path d="M157 564q322 76 642 0" stroke="#d2c3a7" strokeWidth="15" fill="none" strokeLinecap="round"/>
-      {cribPhoto && <g aria-label={`${droidName}'s crib portrait`}>
-        <path d="M472 534v19m16-19v19" stroke="#d8a574" strokeWidth="5" strokeLinecap="round"/>
-        <rect x="422" y="546" width="116" height="78" rx="5" fill="#c9bda2" stroke="#a99d87" strokeWidth="5"/>
-        <image href={cribPhoto} x="430" y="554" width="100" height="62" preserveAspectRatio="xMidYMid meet"/>
-      </g>}
-    </g>
-    <path d="M80 295v80m-28 0h56M52 295q28-58 56 0z" fill="#e4c391" stroke="#c6ad83" strokeWidth="3"/>
-    <circle cx="80" cy="298" r="65" fill="url(#bb8-glow)"/>
-    <g className={`bb8-zzz ${activity !== 'sleeping' ? 'is-awake' : ''}`} fill="#ece5ce" fontFamily="system-ui" fontWeight="600"><text x="567" y="228" fontSize="18">z</text><text x="588" y="199" fontSize="25">z</text><text x="615" y="163" fontSize="33">z</text></g>
-    {pastime?.id === 'buddy-ritual' && handshakePartner && visiting.includes(handshakePartner) && <BuddyRitualScene partner={handshakePartner} layer="back"/>}
-    <NurseryBuddies moment={pastime?.id} visiting={visiting} droidName={droidName} sleeping={activity === 'sleeping'}/>
-    {leaving.length > 0 && <g className="bb8-buddies-departing"><NurseryBuddies visiting={leaving} droidName={droidName} sleeping={false}/></g>}
-    {pastime?.id === 'sharing' && <g aria-label="Sharing with his Mars buddies">
-      {visiting.includes('oppy') && <g className="bb8-shared-cup"><rect x="790" y="524" width="32" height="40" rx="8" fill="#91b9a7" stroke="#d3dcc0" strokeWidth="3"/><path d="M788 530q-14-4-12 12t14 7m34-19q14-4 12 12t-14 7M803 524v-9h8v9" fill="none" stroke="#d3dcc0" strokeWidth="4"/></g>}
-      {visiting.includes('percy') && <path className="bb8-percy-quilt" d="M70 548q70-20 137 0v44q-67-15-137 0z" fill="#9fb9a8" stroke="#d5dfc5" strokeWidth="3"/>}
-      {visiting.includes('ginny') && <text x="765" y="293" fill="#e4bb9b" fontSize="30" className="bb8-play-float">♡</text>}
-    </g>}
-    {pastime?.id === 'buddy-ritual' && handshakePartner && visiting.includes(handshakePartner) && <BuddyRitualScene partner={handshakePartner}/>}
-    {pastime?.id === 'camera' && droid}
-    {pastime && <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="front"/>}
-    {(pastime?.id === 'bedtime-ritual' || activity === 'sleeping') && <rect width="960" height="650" fill="#101c29" className={pastime?.id === 'bedtime-ritual' ? 'bb8-bedtime-shade' : 'bb8-sleep-shade'}/>}
-    <rect width="960" height="650" fill="#162e29" opacity={night ? '.28' : '0'} pointerEvents="none"/>
+    <RoomStack layers={[
+      { key: 'shell', z: FIXED_LAYER_Z.shell, node: <>
+        <rect width="960" height="650" fill="url(#bb8-wall)"/>
+        <path d="M0 451h960M73 0v451M887 0v451" stroke="#c1bba5" strokeOpacity=".14" strokeWidth="3"/>
+        <path d="M0 454h960v196H0z" fill="#50574f"/>
+        <path d="M0 525h960M0 598h960M200 454l-90 196m650-196 90 196" stroke="#b0b4a6" strokeOpacity=".1"/>
+      </> },
+      { key: 'porthole', z: layoutItem(layout, 'porthole').z, node: <RoomItem id="porthole" layout={layout}>
+        <rect x="592" y="58" width="270" height="238" rx="108" fill="#242e32" stroke="#91958b" strokeWidth="14"/>
+        <rect x="607" y="73" width="240" height="208" rx="98" fill="url(#bb8-sky)"/>
+        {[ [641,131], [687,97], [783,116], [822,167], [679,216], [771,245], [712,165], [808,215], [658,179] ].map(([x,y],i) => <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 2 : 1} fill="#e6e9d6" opacity=".7"/>)}
+        <SolarWindowBody key={windowBody} body={windowBody}/>
+        {(pastime?.id === 'ambient-cozy' || pastime?.id === 'rain' || pastime?.id === 'playdate-quiet' || pastime?.id === 'with-you-rain') && <g clipPath="url(#bb8-rain-window)" aria-label="Gentle pretend rain on the porthole"><rect x="607" y="73" width="240" height="208" fill="#8badb4" opacity=".15"/>{Array.from({length:16},(_,i)=><path key={i} className="bb8-window-droplet" d={`M${620+(i*37)%215} ${80+(i*29)%160}l-4 17`} stroke="#c4e0de" strokeWidth={i%3===0?3:2} opacity=".65" style={{animationDelay:`-${i*.7}s`,animationDuration:`${2+i%4}s`}}/>)}</g>}
+        {pastime && <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="back" portion="porthole"/>}
+        {pastime && <IdlePortholeProps id={pastime.id}/>}
+      </RoomItem> },
+      { key: 'wall-frame', z: layoutItem(layout, 'wall-frame').z, node: <RoomItem id="wall-frame" layout={layout}>
+        <g transform="rotate(-5 177 157)">
+          <path d="M90 100h173v114H90z" fill="#c9bda2" stroke="#a99d87" strokeWidth="8"/>
+          {wallPhoto ? <image href={wallPhoto} x="97" y="107" width="159" height="100" preserveAspectRatio="xMidYMid meet"/> : <><path d="m130 183 32-46 23 28 25-33 30 51z" fill="#807e6c"/><circle cx="135" cy="128" r="12" fill="#e7a16b"/></>}
+        </g>
+      </RoomItem> },
+      { key: 'shelf', z: layoutItem(layout, 'memory-shelf').z, node: <RoomItem id="memory-shelf" layout={layout}><MemoryShelf world={world}/></RoomItem> },
+      { key: 'surprise-back', z: FIXED_LAYER_Z.surpriseBack, node: pastime ? <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="back" portion="room"/> : null },
+      { key: 'glow', z: FIXED_LAYER_Z.ambientGlow, node: <ellipse cx="443" cy="281" rx="420" ry="295" fill="url(#bb8-glow)"/> },
+      { key: 'mobile', z: layoutItem(layout, 'mobile').z, node: <RoomItem id="mobile" layout={layout}>
+        <g className="bb8-mobile"><path d="M429 0v58m-91 34q91-69 182 0M340 90v68m88-100v79m90-47v88" stroke="#c6bba4" strokeWidth="2" fill="none"/>
+          <circle cx="340" cy="174" r="17" fill="#c19064"/><ellipse cx="340" cy="174" rx="29" ry="8" stroke="#e8d2ac" strokeWidth="3" fill="none" transform="rotate(-18 340 174)"/>
+          <path d="m428 135 5 12 13 1-10 9 3 13-11-7-12 7 3-13-10-9 14-1z" fill="#e0c78d"/>
+          <path d="M510 178a20 20 0 1 0 22 29 19 19 0 0 1-22-29" fill="#ccd3c0"/>
+        </g>
+      </RoomItem> },
+      { key: 'crib', z: layoutItem(layout, 'crib').z, node: <RoomItem id="crib" layout={layout}>
+        <g filter="url(#bb8-shadow)">
+          <path d="M136 386q343-72 688 0l-35 183H169z" fill="#a4967e"/>
+          <ellipse cx="480" cy="393" rx="349" ry="107" fill="#d1c7ae"/>
+          <ellipse cx="480" cy="394" rx="319" ry="87" fill="url(#bb8-bed)"/>
+          <ellipse cx="480" cy="394" rx="319" ry="87" fill="url(#bb8-fabric)"/>
+          <ellipse cx="468" cy="413" rx="133" ry="26" fill="#79827c" opacity=".28"/>
+          {pastime?.id !== 'camera' && !learning && droid}
+          {CRIB_NESTED_IDS.map(id => layoutItem(layout, id)).filter(paintsBeforeCribQuilt).sort((a, b) => a.z - b.z).map(item => nestedDecor(item.id))}
+          {learning && pastime?.id !== 'camera' && droid}
+          <path d="M177 448q120-44 216-3t236 0q89-36 152 3l-15 70q-297 35-573 0z" fill="#7c9891"/>
+          <path d="M195 467q109-30 214 1t207-1q92-29 150-4" stroke="#a7bbb0" strokeWidth="3" fill="none"/>
+          <path d="M152 455q321 106 656 0l-7 29q-320 107-642 0z" fill="#c2b59a"/>
+          <path d="M182 488v72m74-51v60m75-47v52m75-46v51m75-48v50m75-54v52m75-60v57m75-72v65m71-89v75" stroke="#b6a88d" strokeWidth="9" strokeLinecap="round"/>
+          <path d="M157 564q322 76 642 0" stroke="#d2c3a7" strokeWidth="15" fill="none" strokeLinecap="round"/>
+          {CRIB_NESTED_IDS.map(id => layoutItem(layout, id)).filter(item => !paintsBeforeCribQuilt(item)).sort((a, b) => a.z - b.z).map(item => nestedDecor(item.id))}
+        </g>
+        <g className={`bb8-zzz ${activity !== 'sleeping' ? 'is-awake' : ''}`} fill="#ece5ce" fontFamily="system-ui" fontWeight="600"><text x="567" y="228" fontSize="18">z</text><text x="588" y="199" fontSize="25">z</text><text x="615" y="163" fontSize="33">z</text></g>
+        {pastime && <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="front" portion="droid"/>}
+      </RoomItem> },
+      { key: 'lamp', z: layoutItem(layout, 'lamp').z, node: <RoomItem id="lamp" layout={layout}>
+        <path d="M80 295v80m-28 0h56M52 295q28-58 56 0z" fill="#e4c391" stroke="#c6ad83" strokeWidth="3"/>
+        <circle cx="80" cy="298" r="65" fill="url(#bb8-glow)"/>
+      </RoomItem> },
+      { key: 'visitors', z: FIXED_LAYER_Z.visitors, node: <>
+        {pastime?.id === 'buddy-ritual' && handshakePartner && visiting.includes(handshakePartner) && <BuddyRitualScene partner={handshakePartner} layer="back"/>}
+        <NurseryBuddies moment={pastime?.id} visiting={visiting} droidName={droidName} sleeping={activity === 'sleeping'}/>
+        {leaving.length > 0 && <g className="bb8-buddies-departing"><NurseryBuddies visiting={leaving} droidName={droidName} sleeping={false}/></g>}
+        {pastime?.id === 'sharing' && <g aria-label="Sharing with his Mars buddies">
+          {visiting.includes('oppy') && <g className="bb8-shared-cup"><rect x="790" y="524" width="32" height="40" rx="8" fill="#91b9a7" stroke="#d3dcc0" strokeWidth="3"/><path d="M788 530q-14-4-12 12t14 7m34-19q14-4 12 12t-14 7M803 524v-9h8v9" fill="none" stroke="#d3dcc0" strokeWidth="4"/></g>}
+          {visiting.includes('percy') && <path className="bb8-percy-quilt" d="M70 548q70-20 137 0v44q-67-15-137 0z" fill="#9fb9a8" stroke="#d5dfc5" strokeWidth="3"/>}
+          {visiting.includes('ginny') && <text x="765" y="293" fill="#e4bb9b" fontSize="30" className="bb8-play-float">♡</text>}
+        </g>}
+        {pastime?.id === 'buddy-ritual' && handshakePartner && visiting.includes(handshakePartner) && <BuddyRitualScene partner={handshakePartner}/>}
+      </> },
+      { key: 'camera', z: FIXED_LAYER_Z.camera, node: pastime?.id === 'camera' ? <RoomItem id="crib" layout={layout}>{droid}</RoomItem> : null },
+      { key: 'surprise-front', z: FIXED_LAYER_Z.surpriseFront, node: pastime ? <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="front" portion="room"/> : null },
+      { key: 'shade', z: FIXED_LAYER_Z.shade, node: <>
+        {(pastime?.id === 'bedtime-ritual' || activity === 'sleeping') && <rect width="960" height="650" fill="#101c29" className={pastime?.id === 'bedtime-ritual' ? 'bb8-bedtime-shade' : 'bb8-sleep-shade'}/>}
+        <rect width="960" height="650" fill="#162e29" opacity={night ? '.28' : '0'} pointerEvents="none"/>
+      </> },
+    ]}/>
   </svg>;
 }
 
@@ -289,6 +338,9 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const [fullscreen, setFullscreen] = useState(false);
   const sceneRef = useRef<SVGSVGElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
+  const roomEditing = readRoomEditor(window.location.search);
+  const [roomLayout, setRoomLayout] = useState<NurseryLayout>(() => layoutForVisit(window.location.search, roomEditing ? readLayoutDraft(window.localStorage) : null, committedRoomLayout));
+  useEffect(() => { if (roomEditing) writeLayoutDraft(window.localStorage, roomLayout); }, [roomEditing, roomLayout]);
   const audioRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const musicVoices = useRef(new Set<{ oscillator: OscillatorNode; gain: GainNode }>());
@@ -899,11 +951,12 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
       <div className={`bb8-layout ${theatre ? 'is-theatre' : ''}`}>
         <section className="bb8-monitor" aria-label={`${droidName} nursery monitor`}>
           <div className="bb8-monitor-heading"><div><span className="bb8-status-dot"/><h2>{droidName}’s nursery</h2></div><span>CAM 01 <span className="bb8-heading-divider">/</span> SIMULATED FEED</span></div>
-          <div ref={feedRef} className={`bb8-feed ${fullscreen ? 'is-fullscreen' : ''}`}>
-            <IdleSceneProvider look={weatherLook} holiday={holidayOutfitNow}>{danceMode ? <LivingRoomScene sceneRef={sceneRef} windowBody={windowBody} night={night} doubleNod={doubleNod}/> : <Nursery windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]}/>}</IdleSceneProvider>
+          <div ref={feedRef} className={`bb8-feed ${fullscreen ? 'is-fullscreen' : ''} ${roomEditing && !danceMode ? 'is-editing' : ''}`}>
+            <IdleSceneProvider look={weatherLook} holiday={holidayOutfitNow}>{danceMode ? <LivingRoomScene sceneRef={sceneRef} windowBody={windowBody} night={night} doubleNod={doubleNod}/> : <Nursery layout={roomLayout} windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]}/>}</IdleSceneProvider>
             <div className="bb8-feed-top"><span className="bb8-feed-badge"><span className="bb8-status-dot"/> {night ? 'NIGHT VISION' : danceMode ? 'LIVING ROOM SESSIONS' : playdate.present ? 'DROID PLAYDATE' : visiting.length ? 'BUDDY VISIT' : 'NURSERY VIEW'}</span><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString([], { hour12: false })} <small>LOCAL</small></time></div>
             <div className="bb8-feed-bottom"><span><Moon size={15}/> {status.title}</span><div className="bb8-view-buttons">{theatre && !fullscreen && <button onClick={() => setTheatre(false)} aria-label="Exit theatre mode" title="Exit theatre mode"><Minimize2 size={18}/></button>}<button onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : theatre ? 'Open fullscreen' : 'Open theatre mode'} title={fullscreen ? 'Exit fullscreen' : theatre ? 'Fullscreen' : 'Theatre mode'}>{fullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button></div></div>
             <span className="bb8-camera-corner bb8-corner-left"/><span className="bb8-camera-corner bb8-corner-right"/>
+            {roomEditing && !danceMode && <NurseryRoomEditor layout={roomLayout} committed={committedRoomLayout} sceneRef={sceneRef} feedRef={feedRef} onLayout={setRoomLayout} onMessage={setMessage}/>}
           </div>
           <BB8Terminal droidName={droidName} event={log[0]} status={status.title} lullaby={lullaby} night={night} onHello={sayHello} onLullaby={toggleLullaby} onNight={() => setNight(!night)}/>
           <div className="bb8-controls"><button className={sound ? 'is-active' : ''} onClick={toggleSound} disabled={danceMode} aria-pressed={sound && !danceMode}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span>Sound <small>{danceMode ? 'resting' : sound ? 'on' : 'off'}</small></span></button><button className={night ? 'is-active' : ''} onClick={() => setNight(!night)} aria-pressed={night}>{night ? <Sun size={19}/> : <Moon size={19}/>}<span>Night vision</span></button><button onClick={saveSnapshot}><Camera size={19}/><span>Snapshot</span></button><div className="bb8-controls-note"><span className="bb8-status-dot"/> {danceMode ? dancePlaying ? 'Mellow house playing' : 'A quiet sway together' : lullaby ? 'Lullaby playing' : 'All cozy here'}</div></div>

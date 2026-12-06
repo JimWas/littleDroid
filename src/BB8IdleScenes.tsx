@@ -236,13 +236,26 @@ function useWateredPlant(active: boolean, previewStage: PlantStage | null): Plan
   return stage;
 }
 
+// Seasons, the night-light sky, and porthole weather are drawn with the window so they follow it.
+export function IdlePortholeProps({ id }: { id: string }) {
+  if (id !== 'idle-season' && id !== 'idle-nightlight') return null;
+  const preview = readIdlePreview(window.location.search);
+  const season = preview?.season ?? seasonLook(new Date().getMonth() + 1, new Date().getHours());
+  return <g className="bb8-idle-props" strokeLinecap="round" strokeLinejoin="round">
+    {id === 'idle-season' && <SeasonWindow look={season}/>}
+    {id === 'idle-nightlight' && <svg x="607" y="73" width="240" height="208" viewBox="607 73 240 208" aria-label="Stars and a shooting star">
+      {[[660, 130], [710, 170], [760, 120], [800, 200], [690, 220]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1.6 : 1} fill="#f4efe0"/>)}
+      <path className="bb8-shooting" d="M640 110 l46 18" stroke="#f7f1d8" strokeWidth="2"/>
+    </svg>}
+  </g>;
+}
+
 export function IdleBehaviorProps({ id }: { id: string }) {
   const { look, holiday } = useIdleScene();
   const preview = readIdlePreview(window.location.search);
   const [chase] = useState<'butterfly' | 'ball'>(() => preview?.quarry ?? (Math.random() < 0.5 ? 'butterfly' : 'ball'));
   const [dream] = useState<'stars' | 'rey' | 'oil'>(() => preview?.dream ?? (['stars', 'rey', 'oil'] as const)[Math.floor(Math.random() * 3)]);
   const plantStage = useWateredPlant(id === 'idle-plant', preview?.plant ?? null);
-  const season = preview?.season ?? seasonLook(new Date().getMonth() + 1, new Date().getHours());
   if (!id.startsWith('idle-')) return null;
   return <g className="bb8-idle-props" strokeLinecap="round" strokeLinejoin="round">
     {id === 'idle-sleepy' && <g className="bb8-idle-stretch-marks" aria-hidden="true">
@@ -273,11 +286,6 @@ export function IdleBehaviorProps({ id }: { id: string }) {
         <circle cx="564" cy="426" r="2" fill="#fffaf0"/>
       </g>
     </g>}
-    {id === 'idle-season' && <SeasonWindow look={season}/>}
-    {id === 'idle-nightlight' && <svg x="607" y="73" width="240" height="208" viewBox="607 73 240 208" aria-label="Stars and a shooting star">
-      {[[660, 130], [710, 170], [760, 120], [800, 200], [690, 220]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1.6 : 1} fill="#f4efe0"/>)}
-      <path className="bb8-shooting" d="M640 110 l46 18" stroke="#f7f1d8" strokeWidth="2"/>
-    </svg>}
     {id === 'idle-hiccups' && <text className="bb8-hic-word" x="360" y="190" fill="#f3e2c0" fontFamily="system-ui" fontSize="18">hic!</text>}
     {id === 'idle-sweep' && <g className="bb8-idle-broom" aria-label="A tiny broom">
       <path d="M600 360 l18 48" stroke="#c6b48e" strokeWidth="4"/>
