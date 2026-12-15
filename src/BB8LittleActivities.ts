@@ -178,6 +178,20 @@ export const littleActivities = [
   { id: 'idle-echo', label: 'Echo game', title: 'Who beeped that beep?', detail: 'He beeps, hears it come back softer, and looks thoroughly puzzled. The next beep is a little louder, just to be sure.' },
   { id: 'idle-morning', label: 'Morning routine', title: 'Stretch, then a sip of oil', detail: 'Around morning he wakes, has a long stretch, and sips from a tiny cup of oil. A very important breakfast.' },
   { id: 'idle-bored', label: 'Bored little twirl', title: 'Nothing to do, so he twirls', detail: 'It has been quiet for a while. He gives one slow, thoughtful spin, then waits to see what happens next.' },
+  { id: 'idle-radio', label: 'Antenna radio hour', title: 'Tuning in to a faraway beep', detail: 'His antenna catches a tiny broadcast from somewhere across the galaxy: a crackle, three bright notes, and a soft goodnight. He listens with his whole dome.' },
+  { id: 'idle-bubblewrap', label: 'Bubble wrap', title: 'Pop, pop, pop!', detail: 'A sheet of bubble wrap unrolled beside his wheels. One careful roll and… pop, pop, POP! He backs up to check whether it is still there.' },
+  { id: 'idle-shadowpuppet', label: 'Shadow-puppet friends', title: 'A rabbit on the wall', detail: 'His lens casts a warm circle of light on the wall. A wobbly shadow rabbit hops in, then a little star. He gives the wall a very proud nod.' },
+  { id: 'idle-cloudwatch', label: 'Cloud watching', title: 'That cloud looks like a cookie', detail: 'Soft clouds drift past the porthole. One looks like a rabbit, one like a tiny spaceship, and he is almost sure the next one is a cookie.' },
+  { id: 'idle-somersault', label: 'Tiny somersault practice', title: 'A whole, entire somersault!', detail: 'A deep breath, a little tuck, and one very round somersault. He lands upright and looks around to see whether anyone saw that.' },
+  { id: 'idle-snail', label: 'A snail stops by', title: 'Taking the slow way together', detail: 'A tiny garden snail creeps along the crib rail. He slows all the way down to keep it company. The snail wins the race; he applauds anyway.' },
+  { id: 'idle-kite', label: 'Tiny kite', title: 'Hold on, little kite', detail: 'A pocket-sized paper kite bobs up beside his antenna. He holds the string very still, then leans back to give it a gentle tug. Up it goes!' },
+  { id: 'idle-juggle', label: 'Ball juggling', title: 'Three balls, zero hands', detail: 'He tosses three soft toy balls into the air. Two go up, one goes sideways, and he catches every single one with his dome. A perfect landing!' },
+  { id: 'idle-bookbalance', label: 'Book balancing', title: 'Balancing a whole storybook', detail: 'He balances a storybook on top of his dome. One wobble, two wobbles… a careful lean, and he catches it with a very proud beep.' },
+  { id: 'idle-robin', label: 'A robin visits', title: 'A tiny feathered friend', detail: 'A little robin lands at the porthole. He freezes, then answers its chirp with a soft beep. They chat for a while, each waiting politely for the other.' },
+  { id: 'idle-tiptoe', label: 'Tiptoe mode', title: 'Sneaking up on… something', detail: 'He switches to tiptoe mode: a tiny roll, a pause, another tiny roll. Very sneaky. Nobody tell him that his antenna is wobbling.' },
+  { id: 'idle-marble', label: 'Marble ramp', title: 'A marble finds its way down', detail: 'He sets a marble at the top of his little wooden ramp. It rolls, dips, and finally dings the tiny bell. He gives the ramp a celebratory nudge.' },
+  { id: 'idle-snowglobe', label: 'Snow globe', title: 'A little snowstorm inside', detail: 'He gives a tiny snow globe a gentle shake and watches the flakes drift down. One lands on a little hill, and he decides that is his favorite one.' },
+  { id: 'idle-tickle', label: 'Feather tickle', title: 'Hee-hee! Not the antenna!', detail: 'A soft feather drifts by and brushes his dome. He wiggles, giggles, and tries very hard to look like he did not enjoy it.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 
@@ -203,4 +217,3 @@ export function pickLittleActivity(previous: LittleActivity | null, random = Mat
   const pool = surprises.length && (ordinary.length === 0 || random() < .12) ? surprises : ordinary;
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
 }
-

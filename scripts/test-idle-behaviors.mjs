@@ -32,9 +32,9 @@ function rng(seed = 123) {
   return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32; };
 }
 
-test('eighteen idle behaviors are named, timed, and kept off the random adventure pool', async () => {
-  assert.equal(IDLE_BEHAVIOR_IDS.length, 18);
-  assert.equal(new Set(IDLE_BEHAVIOR_IDS).size, 18);
+test('thirty-two idle behaviors are named, timed, and kept off the random adventure pool', async () => {
+  assert.equal(IDLE_BEHAVIOR_IDS.length, 32);
+  assert.equal(new Set(IDLE_BEHAVIOR_IDS).size, 32);
   for (const id of IDLE_BEHAVIOR_IDS) assert.ok(idleDurationMs(id) >= 10_000);
   assert.equal(idleDurationMs('reading'), null);
   const asModule = source => `data:text/javascript;base64,${Buffer.from(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText).toString('base64')}`;
@@ -43,10 +43,30 @@ test('eighteen idle behaviors are named, timed, and kept off the random adventur
   const source = (await readFile(new URL('../src/BB8LittleActivities.ts', import.meta.url), 'utf8')).replace("'./BB8PlaydateRules'", JSON.stringify(rules));
   const { littleActivities, pickLittleActivity } = await import(asModule(source));
   const idle = littleActivities.filter(item => item.id.startsWith('idle-'));
-  assert.equal(idle.length, 18);
+  assert.equal(idle.length, 32);
   const random = rng();
   const context = { sleeping: false, fullyCharged: false, hasBuddies: false, hasDroidFriend: false, hasKeepsakes: false };
   for (let i = 0; i < 2000; i++) assert.ok(!pickLittleActivity(null, random, context).id.startsWith('idle-'));
+});
+
+test('fourteen more idle moments are named, previewable, and have tunes', async () => {
+  const added = ['radio', 'bubblewrap', 'shadowpuppet', 'cloudwatch', 'somersault', 'snail', 'kite', 'juggle', 'bookbalance', 'robin', 'tiptoe', 'marble', 'snowglobe', 'tickle'];
+  const scenes = await readFile(new URL('../src/BB8IdleScenes.tsx', import.meta.url), 'utf8');
+  for (const name of added) {
+    const id = `idle-${name}`;
+    assert.ok(IDLE_BEHAVIOR_IDS.includes(id), id);
+    assert.ok(idleDurationMs(id) >= 10_000, id);
+    assert.equal(readIdlePreview(`?idle=${name}`)?.id, id);
+    assert.ok((idleTune(id)?.length ?? 0) > 0, id);
+    assert.ok(scenes.includes(`'${id}'`), `${id} has a scene`);
+  }
+});
+
+test('idle moments are available to both BB-8 and BB-9E', async () => {
+  const behaviors = await readFile(new URL('../src/BB8IdleBehaviors.ts', import.meta.url), 'utf8');
+  const monitor = await readFile(new URL('../src/BB8Monitor.tsx', import.meta.url), 'utf8');
+  assert.equal(behaviors.includes('bb8?: boolean'), false);
+  assert.equal(monitor.includes("resident !== 'bb8'"), false);
 });
 
 test('idle behaviors stay spaced out and yield to sleep or a playdate', () => {
@@ -194,7 +214,6 @@ test('dance, sneeze, and sleepy sounds are opt-in and the scenes respect reduced
   const now = 9_000_000_000;
   assert.equal(considerIdleBehavior({ ...awake, sleeping: true, clock: open(now, 3), state: { startedAt: now, lastIdleAt: now, lastIdleId: 'idle-dance' }, preview: 'idle-sneeze' }), 'idle-sneeze');
   assert.equal(considerIdleBehavior({ ...awake, playdate: true, clock: open(now, 3), state: state(now), preview: 'idle-dance' }), null);
-  assert.equal(considerIdleBehavior({ ...awake, bb8: false, clock: open(now, 3), state: state(now), preview: 'idle-sneeze' }), null);
   assert.equal(readIdlePreview('?idle=season&season=fireflies')?.season, 'fireflies');
   assert.equal(readIdlePreview('?idle=plant&plant=4')?.plant, 4);
   assert.equal(readIdlePreview('?idle=morning')?.id, 'idle-morning');

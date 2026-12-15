@@ -14,6 +14,9 @@
  * `echo`, `morning`, `bored`).
  * Optional previews: `&outfit=santa|pumpkin|party`, `&look=umbrella|sunglasses|scarf`,
  * `&season=blossoms|breeze|fireflies|leaves|snow`, `&plant=0|1|2|3|4`.
+ * New idle moments: `radio`, `bubblewrap`, `shadowpuppet`, `cloudwatch`,
+ * `somersault`, `snail`, `kite`, `juggle`, `bookbalance`, `robin`, `tiptoe`,
+ * `marble`, `snowglobe`, `tickle`.
  */
 
 /** PLACEHOLDER birthday — replace with the owner's real month (1–12) and day. BB-8 wears a party hat on this local date. */
@@ -58,6 +61,20 @@ export const IDLE_WEIGHTS = {
   echo: 2,
   morning: 7,
   bored: 9,
+  radio: 1,
+  bubblewrap: 1,
+  shadowpuppet: 1,
+  cloudwatch: 1,
+  somersault: 1,
+  snail: 1,
+  kite: 1,
+  juggle: 1,
+  bookbalance: 1,
+  robin: 1,
+  tiptoe: 1,
+  marble: 1,
+  snowglobe: 1,
+  tickle: 1,
 } as const;
 
 export const IDLE_BEHAVIOR_IDS = [
@@ -79,6 +96,20 @@ export const IDLE_BEHAVIOR_IDS = [
   'idle-echo',
   'idle-morning',
   'idle-bored',
+  'idle-radio',
+  'idle-bubblewrap',
+  'idle-shadowpuppet',
+  'idle-cloudwatch',
+  'idle-somersault',
+  'idle-snail',
+  'idle-kite',
+  'idle-juggle',
+  'idle-bookbalance',
+  'idle-robin',
+  'idle-tiptoe',
+  'idle-marble',
+  'idle-snowglobe',
+  'idle-tickle',
 ] as const;
 
 export type IdleBehaviorId = typeof IDLE_BEHAVIOR_IDS[number];
@@ -102,6 +133,20 @@ export const IDLE_DURATIONS_MS: Record<IdleBehaviorId, number> = {
   'idle-echo': 16_000,
   'idle-morning': 24_000,
   'idle-bored': 16_000,
+  'idle-radio': 12_000,
+  'idle-bubblewrap': 14_000,
+  'idle-shadowpuppet': 12_000,
+  'idle-cloudwatch': 16_000,
+  'idle-somersault': 10_000,
+  'idle-snail': 18_000,
+  'idle-kite': 16_000,
+  'idle-juggle': 12_000,
+  'idle-bookbalance': 12_000,
+  'idle-robin': 16_000,
+  'idle-tiptoe': 12_000,
+  'idle-marble': 14_000,
+  'idle-snowglobe': 16_000,
+  'idle-tickle': 10_000,
 };
 
 export type WeatherLook = 'umbrella' | 'sunglasses' | 'scarf';
@@ -160,6 +205,34 @@ const IDLE_ALIASES: Record<string, IdleBehaviorId> = {
   'idle-echo': 'idle-echo',
   'idle-morning': 'idle-morning',
   'idle-bored': 'idle-bored',
+  radio: 'idle-radio',
+  bubblewrap: 'idle-bubblewrap',
+  shadowpuppet: 'idle-shadowpuppet',
+  cloudwatch: 'idle-cloudwatch',
+  somersault: 'idle-somersault',
+  snail: 'idle-snail',
+  kite: 'idle-kite',
+  juggle: 'idle-juggle',
+  bookbalance: 'idle-bookbalance',
+  robin: 'idle-robin',
+  tiptoe: 'idle-tiptoe',
+  marble: 'idle-marble',
+  snowglobe: 'idle-snowglobe',
+  tickle: 'idle-tickle',
+  'idle-radio': 'idle-radio',
+  'idle-bubblewrap': 'idle-bubblewrap',
+  'idle-shadowpuppet': 'idle-shadowpuppet',
+  'idle-cloudwatch': 'idle-cloudwatch',
+  'idle-somersault': 'idle-somersault',
+  'idle-snail': 'idle-snail',
+  'idle-kite': 'idle-kite',
+  'idle-juggle': 'idle-juggle',
+  'idle-bookbalance': 'idle-bookbalance',
+  'idle-robin': 'idle-robin',
+  'idle-tiptoe': 'idle-tiptoe',
+  'idle-marble': 'idle-marble',
+  'idle-snowglobe': 'idle-snowglobe',
+  'idle-tickle': 'idle-tickle',
 };
 
 export type SeasonLook = 'blossoms' | 'breeze' | 'fireflies' | 'leaves' | 'snow';
@@ -372,13 +445,11 @@ export function considerIdleBehavior(options: {
   random?: () => number;
   sleeping?: boolean;
   playdate?: boolean;
-  /** These scenes are drawn on BB-8. BB-9E keeps his own routine. */
-  bb8?: boolean;
   preview?: IdleBehaviorId | null;
 }): IdleBehaviorId | null {
-  const { clock, state, weather, sleeping = false, playdate = false, bb8 = true, preview = null } = options;
+  const { clock, state, weather, sleeping = false, playdate = false, preview = null } = options;
   const random = options.random ?? Math.random;
-  if (playdate || !bb8) return null;
+  if (playdate) return null;
   if (preview && (IDLE_BEHAVIOR_IDS as readonly string[]).includes(preview)) return preview;
   if (sleeping) return null;
   if (clock.now < state.startedAt + IDLE_TIMING.firstDelayMs) return null;
@@ -399,6 +470,20 @@ export function considerIdleBehavior(options: {
     { id: 'idle-plant', weight: IDLE_WEIGHTS.plant },
     { id: 'idle-doodle', weight: IDLE_WEIGHTS.doodle },
     { id: 'idle-echo', weight: IDLE_WEIGHTS.echo },
+    { id: 'idle-radio', weight: IDLE_WEIGHTS.radio },
+    { id: 'idle-bubblewrap', weight: IDLE_WEIGHTS.bubblewrap },
+    { id: 'idle-shadowpuppet', weight: IDLE_WEIGHTS.shadowpuppet },
+    { id: 'idle-cloudwatch', weight: IDLE_WEIGHTS.cloudwatch },
+    { id: 'idle-somersault', weight: IDLE_WEIGHTS.somersault },
+    { id: 'idle-snail', weight: IDLE_WEIGHTS.snail },
+    { id: 'idle-kite', weight: IDLE_WEIGHTS.kite },
+    { id: 'idle-juggle', weight: IDLE_WEIGHTS.juggle },
+    { id: 'idle-bookbalance', weight: IDLE_WEIGHTS.bookbalance },
+    { id: 'idle-robin', weight: IDLE_WEIGHTS.robin },
+    { id: 'idle-tiptoe', weight: IDLE_WEIGHTS.tiptoe },
+    { id: 'idle-marble', weight: IDLE_WEIGHTS.marble },
+    { id: 'idle-snowglobe', weight: IDLE_WEIGHTS.snowglobe },
+    { id: 'idle-tickle', weight: IDLE_WEIGHTS.tickle },
   ];
   if (isNightHour(clock.hour)) weighted.push({ id: 'idle-nightlight', weight: IDLE_WEIGHTS.nightlight });
   if (isMorningHour(clock.hour)) weighted.push({ id: 'idle-morning', weight: IDLE_WEIGHTS.morning });
@@ -471,6 +556,124 @@ export function idleTune(id: string): IdleNote[] | null {
   }
   if (id === 'idle-bubbles') {
     return [{ frequency: 880, delay: 12.5, duration: 0.08, waveform: 'sine', level: 0.01 }];
+  }
+  if (id === 'idle-radio') {
+    return [
+      { frequency: 523, delay: 0.9, duration: 0.22, waveform: 'triangle', level: 0.018 },
+      { frequency: 659, delay: 1.2, duration: 0.22, waveform: 'triangle', level: 0.018 },
+      { frequency: 784, delay: 1.52, duration: 0.3, waveform: 'triangle', level: 0.018 },
+      { frequency: 392, delay: 6.4, duration: 0.26, waveform: 'sine', level: 0.014 },
+      { frequency: 523, delay: 6.8, duration: 0.34, waveform: 'sine', level: 0.014 },
+    ];
+  }
+  if (id === 'idle-bubblewrap') {
+    return Array.from({ length: 10 }, (_, index) => ({
+      frequency: 330 + ((index * 3) % 7) * 42,
+      delay: 1.3 + index * 0.28,
+      duration: 0.07,
+      waveform: 'sine' as const,
+      level: 0.013,
+    }));
+  }
+  if (id === 'idle-shadowpuppet') {
+    return [
+      { frequency: 440, delay: 2.0, duration: 0.2, waveform: 'sine', level: 0.013 },
+      { frequency: 587, delay: 5.1, duration: 0.26, waveform: 'triangle', level: 0.014 },
+    ];
+  }
+  if (id === 'idle-cloudwatch') {
+    return [
+      { frequency: 659, delay: 3.0, duration: 0.4, waveform: 'sine', level: 0.01 },
+      { frequency: 523, delay: 9.2, duration: 0.4, waveform: 'sine', level: 0.01 },
+    ];
+  }
+  if (id === 'idle-somersault') {
+    return [
+      { frequency: 392, delay: 1.0, duration: 0.18, waveform: 'sine', level: 0.014 },
+      { frequency: 523, delay: 1.4, duration: 0.2, waveform: 'sine', level: 0.014 },
+      { frequency: 659, delay: 1.9, duration: 0.22, waveform: 'triangle', level: 0.014 },
+      { frequency: 784, delay: 4.2, duration: 0.26, waveform: 'triangle', level: 0.016 },
+    ];
+  }
+  if (id === 'idle-snail') {
+    return [
+      { frequency: 330, delay: 2.5, duration: 0.3, waveform: 'sine', level: 0.012 },
+      { frequency: 392, delay: 9.5, duration: 0.3, waveform: 'sine', level: 0.011 },
+    ];
+  }
+  if (id === 'idle-kite') {
+    return [
+      { frequency: 523, delay: 1.2, duration: 0.26, waveform: 'sine', level: 0.014 },
+      { frequency: 659, delay: 1.75, duration: 0.24, waveform: 'sine', level: 0.014 },
+      { frequency: 784, delay: 2.3, duration: 0.3, waveform: 'triangle', level: 0.015 },
+      { frequency: 659, delay: 8.6, duration: 0.2, waveform: 'sine', level: 0.012 },
+      { frequency: 784, delay: 9.1, duration: 0.24, waveform: 'sine', level: 0.012 },
+    ];
+  }
+  if (id === 'idle-juggle') {
+    return [
+      { frequency: 392, delay: 0.7, duration: 0.1, waveform: 'sine', level: 0.014 },
+      { frequency: 494, delay: 1.3, duration: 0.1, waveform: 'sine', level: 0.014 },
+      { frequency: 392, delay: 1.9, duration: 0.1, waveform: 'sine', level: 0.014 },
+      { frequency: 587, delay: 2.5, duration: 0.1, waveform: 'sine', level: 0.014 },
+      { frequency: 494, delay: 3.1, duration: 0.1, waveform: 'sine', level: 0.014 },
+      { frequency: 784, delay: 4.0, duration: 0.3, waveform: 'triangle', level: 0.016 },
+    ];
+  }
+  if (id === 'idle-bookbalance') {
+    return [
+      { frequency: 440, delay: 1.0, duration: 0.16, waveform: 'sine', level: 0.012 },
+      { frequency: 415, delay: 2.2, duration: 0.16, waveform: 'sine', level: 0.012 },
+      { frequency: 440, delay: 3.2, duration: 0.16, waveform: 'sine', level: 0.012 },
+      { frequency: 294, delay: 4.0, duration: 0.22, waveform: 'triangle', level: 0.013 },
+      { frequency: 659, delay: 5.1, duration: 0.3, waveform: 'triangle', level: 0.015 },
+    ];
+  }
+  if (id === 'idle-robin') {
+    return [
+      { frequency: 1040, delay: 1.4, duration: 0.09, waveform: 'sine', level: 0.011 },
+      { frequency: 1175, delay: 1.56, duration: 0.08, waveform: 'sine', level: 0.01 },
+      { frequency: 880, delay: 2.7, duration: 0.16, waveform: 'triangle', level: 0.015 },
+      { frequency: 1040, delay: 4.0, duration: 0.09, waveform: 'sine', level: 0.01 },
+      { frequency: 1040, delay: 4.18, duration: 0.12, waveform: 'sine', level: 0.01 },
+    ];
+  }
+  if (id === 'idle-tiptoe') {
+    return [1.0, 2.3, 3.7, 5.1, 6.4].map((delay, index) => ({
+      frequency: 310 + (index % 2) * 10,
+      delay,
+      duration: 0.05,
+      waveform: 'sine' as const,
+      level: 0.008,
+    }));
+  }
+  if (id === 'idle-marble') {
+    return [
+      { frequency: 660, delay: 0.9, duration: 0.12, waveform: 'sine', level: 0.01 },
+      { frequency: 620, delay: 1.25, duration: 0.12, waveform: 'sine', level: 0.01 },
+      { frequency: 590, delay: 1.6, duration: 0.12, waveform: 'sine', level: 0.01 },
+      { frequency: 550, delay: 1.95, duration: 0.14, waveform: 'sine', level: 0.011 },
+      { frequency: 880, delay: 3.0, duration: 0.3, waveform: 'triangle', level: 0.017 },
+      { frequency: 1175, delay: 3.28, duration: 0.26, waveform: 'sine', level: 0.013 },
+    ];
+  }
+  if (id === 'idle-snowglobe') {
+    return [
+      { frequency: 784, delay: 1.2, duration: 0.2, waveform: 'sine', level: 0.011 },
+      { frequency: 988, delay: 1.5, duration: 0.22, waveform: 'sine', level: 0.011 },
+      { frequency: 1175, delay: 1.85, duration: 0.22, waveform: 'sine', level: 0.01 },
+      { frequency: 988, delay: 2.25, duration: 0.3, waveform: 'triangle', level: 0.01 },
+      { frequency: 659, delay: 10.0, duration: 0.4, waveform: 'sine', level: 0.01 },
+    ];
+  }
+  if (id === 'idle-tickle') {
+    return [
+      { frequency: 659, delay: 1.0, duration: 0.09, waveform: 'sine', level: 0.014 },
+      { frequency: 784, delay: 1.15, duration: 0.08, waveform: 'sine', level: 0.014 },
+      { frequency: 659, delay: 1.32, duration: 0.09, waveform: 'sine', level: 0.014 },
+      { frequency: 880, delay: 1.5, duration: 0.1, waveform: 'triangle', level: 0.014 },
+      { frequency: 784, delay: 1.72, duration: 0.2, waveform: 'sine', level: 0.013 },
+    ];
   }
   return null;
 }

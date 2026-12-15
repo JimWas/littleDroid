@@ -236,9 +236,228 @@ function useWateredPlant(active: boolean, previewStage: PlantStage | null): Plan
   return stage;
 }
 
+function RadioHour() {
+  return <g aria-label="A faraway radio signal">
+    <g className="bb8-idle-radio-waves" fill="none" stroke="#f1dfb3" strokeWidth="3" strokeLinecap="round">
+      <path d="M520 154q16-24 32 0"/>
+      <path d="M534 126q24-32 48 0"/>
+      <path d="M548 96q34-44 68 0"/>
+    </g>
+    <g className="bb8-idle-radio-notes" fill="#efd293" fontFamily="serif" fontSize="27">
+      <text x="604" y="152">♪</text>
+      <text x="628" y="200">♫</text>
+    </g>
+    <g className="bb8-idle-radio-dial" transform="translate(544 414)">
+      <rect x="-32" y="-20" width="64" height="40" rx="8" fill="#d3b992" stroke="#8d7351" strokeWidth="3"/>
+      <circle cx="-12" cy="0" r="10" fill="#7e968d"/>
+      <rect x="5" y="-10" width="16" height="20" rx="2" fill="#f0deab" opacity=".8"/>
+      <path d="M-20 24h40" stroke="#d3b992" strokeWidth="4" strokeLinecap="round"/>
+    </g>
+  </g>;
+}
+
+function BubbleWrap() {
+  return <g aria-label="A sheet of bubble wrap">
+    <rect x="600" y="356" width="142" height="82" rx="8" fill="#c8d8d3" fillOpacity=".25" stroke="#dbe8e2" strokeWidth="2"/>
+    {Array.from({ length: 18 }, (_, index) => <circle key={index} className="bb8-idle-wrap-cell" cx={611 + (index % 6) * 23} cy={371 + Math.floor(index / 6) * 23} r="8" fill="#d7ebe6" fillOpacity=".3" stroke="#f0fbf7" strokeWidth="2" style={{ animationDelay: `${1.2 + index * 0.24}s` }}/>)}
+    <text className="bb8-idle-wrap-word" x="690" y="336" fill="#f4ead0" fontFamily="system-ui" fontSize="17">pop!</text>
+  </g>;
+}
+
+function ShadowPuppet() {
+  return <g aria-label="A shadow rabbit on the wall">
+    <circle cx="298" cy="208" r="118" fill="#f4e5b4" opacity=".1"/>
+    <g className="bb8-idle-shadow-rabbit" fill="#25382f" opacity=".55">
+      <ellipse cx="298" cy="238" rx="29" ry="39"/>
+      <circle cx="298" cy="187" r="21"/>
+      <ellipse cx="284" cy="151" rx="8" ry="25" transform="rotate(-12 284 151)"/>
+      <ellipse cx="314" cy="151" rx="8" ry="25" transform="rotate(12 314 151)"/>
+      <ellipse cx="281" cy="276" rx="15" ry="7"/>
+      <ellipse cx="315" cy="276" rx="15" ry="7"/>
+      <circle cx="357" cy="244" r="11"/>
+    </g>
+    <path className="bb8-idle-shadow-star" d="m397 116 4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#f0dca7" opacity=".7"/>
+    <text className="bb8-idle-shadow-word" x="398" y="210" fill="#f2e4be" fontFamily="system-ui" fontSize="17">ha!</text>
+  </g>;
+}
+
+function CloudWatchWindow() {
+  return <svg x="607" y="73" width="240" height="208" viewBox="607 73 240 208" aria-label="Clouds drifting past the porthole">
+    <g className="bb8-idle-clouds">
+      <g className="bb8-idle-cloud bb8-idle-cloud-a" fill="#dfe8dd">
+        <ellipse cx="668" cy="134" rx="34" ry="13"/>
+        <circle cx="652" cy="126" r="13"/>
+        <circle cx="674" cy="123" r="17"/>
+        <ellipse cx="646" cy="114" rx="5" ry="12" transform="rotate(-18 646 114)"/>
+        <ellipse cx="656" cy="113" rx="5" ry="12" transform="rotate(4 656 113)"/>
+      </g>
+      <g className="bb8-idle-cloud bb8-idle-cloud-b" fill="#e6ebdf">
+        <ellipse cx="752" cy="190" rx="38" ry="15"/>
+        <circle cx="738" cy="178" r="16"/>
+        <circle cx="764" cy="177" r="19"/>
+        <circle cx="744" cy="186" r="2.5" fill="#879380"/>
+        <circle cx="754" cy="183" r="2.5" fill="#879380"/>
+        <circle cx="764" cy="190" r="2.5" fill="#879380"/>
+      </g>
+      <g className="bb8-idle-cloud bb8-idle-cloud-c" fill="#dbe5db">
+        <ellipse cx="662" cy="236" rx="32" ry="12"/>
+        <circle cx="650" cy="228" r="11"/>
+        <circle cx="671" cy="227" r="13"/>
+        <path d="M642 226q15-20 30 0" fill="none" stroke="#dbe5db" strokeWidth="3"/>
+      </g>
+      <text className="bb8-idle-cloud-question" x="792" y="132" fill="#f2e7c4" fontFamily="system-ui" fontSize="21">?</text>
+    </g>
+  </svg>;
+}
+
+function RobinWindow() {
+  return <svg x="607" y="73" width="240" height="208" viewBox="607 73 240 208" aria-label="A little robin at the porthole">
+    <g className="bb8-idle-robin">
+      <path d="M650 260q38-14 84-4" fill="none" stroke="#9a8c70" strokeWidth="4" strokeLinecap="round"/>
+      <g className="bb8-idle-robin-bird">
+        <ellipse cx="712" cy="244" rx="22" ry="14" fill="#c88e6c"/>
+        <circle cx="695" cy="226" r="12" fill="#cf9874"/>
+        <circle cx="690" cy="224" r="2.1" fill="#28372e"/>
+        <path d="m684 230-13 4 13 4z" fill="#e7c46e"/>
+        <path className="bb8-idle-robin-wing" d="M726 240q22-18 4-26q-16 1-22 17" fill="#a97556"/>
+        <path d="M706 258l-12 8m24-5-6 10" stroke="#b47e5c" strokeWidth="3" strokeLinecap="round" fill="none"/>
+      </g>
+      <g className="bb8-idle-robin-notes" fill="#f4e8c4" fontFamily="serif" fontSize="19">
+        <text x="662" y="210">♪</text>
+        <text x="676" y="192">♫</text>
+      </g>
+    </g>
+  </svg>;
+}
+
+function SomersaultTrail() {
+  return <g aria-label="A somersault trail">
+    <path className="bb8-idle-tumble-arc" d="M380 372q-22-86 46-126" fill="none" stroke="#ead4a9" strokeWidth="3" strokeDasharray="3 10" strokeLinecap="round"/>
+    <path className="bb8-idle-tumble-arc" d="M594 364q24-82-22-130" fill="none" stroke="#ead4a9" strokeWidth="3" strokeDasharray="3 10" strokeLinecap="round"/>
+    <g className="bb8-idle-tumble-stars" fill="#eddaa7">
+      <path d="m604 208 4-10 4 10 10 4-10 4-4 10-4-10-10-4z"/>
+      <path d="m358 258 3-8 3 8 8 3-8 3-3 8-3-8-8-3z"/>
+    </g>
+    <text className="bb8-idle-tumble-word" x="545" y="150" fill="#f1dfb5" fontFamily="system-ui" fontSize="18">wheee!</text>
+  </g>;
+}
+
+function SnailVisit() {
+  return <g aria-label="A tiny garden snail">
+    <path className="bb8-idle-snail-trail" d="M672 450q-48-8-96 0" stroke="#d6dfc7" strokeWidth="4" strokeDasharray="1 13" strokeLinecap="round" fill="none"/>
+    <g className="bb8-idle-snail">
+      <ellipse cx="666" cy="440" rx="30" ry="9" fill="#d5ae88"/>
+      <path d="M640 440q-12 2-16 8" fill="none" stroke="#d5ae88" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M628 434v-14m8 14v-18" stroke="#d5ae88" strokeWidth="2.5" strokeLinecap="round"/>
+      <circle cx="628" cy="418" r="2.4" fill="#3d4a3f"/>
+      <circle cx="636" cy="414" r="2.4" fill="#3d4a3f"/>
+      <circle cx="668" cy="431" r="15" fill="#c69a75" stroke="#8d6a4d" strokeWidth="2.5"/>
+      <path d="M668 431q-9-9 2-12q11 0 10 9q-1 9-10 6" fill="none" stroke="#8d6a4d" strokeWidth="2.5"/>
+      <path d="M672 443q8 3 15 0" stroke="#c69a75" strokeWidth="4" fill="none" strokeLinecap="round"/>
+    </g>
+  </g>;
+}
+
+function Kite() {
+  return <g aria-label="A tiny paper kite">
+    <path className="bb8-idle-kite-string" d="M456 158C520 130 560 210 620 216" fill="none" stroke="#d6c8a7" strokeWidth="1.6"/>
+    <g className="bb8-idle-kite">
+      <path d="M620 170l30 44-30 44-30-44z" fill="#e3b48c" stroke="#f7e6c4" strokeWidth="2.5"/>
+      <path d="M620 170v88m-30-44h60" stroke="#f7e6c4" strokeWidth="2"/>
+      <path d="M620 258q-14 14 2 22q14 8 0 18" fill="none" stroke="#e9cfa2" strokeWidth="2.5"/>
+      <path d="M618 280l-8 6m8-6 8 6M620 300l-8 6m8-6 8 6" stroke="#e6c196" strokeWidth="3"/>
+    </g>
+  </g>;
+}
+
+function JuggleBalls() {
+  return <g aria-label="Three soft balls in the air">
+    {[['#e6a98e', 552, 0], ['#a9c3b4', 614, 0.35], ['#e6cf8c', 676, 0.7]].map(([color, x, delay], index) => <g key={index} transform={`translate(${x} 300)`}>
+      <g className="bb8-idle-juggle-ball" style={{ animationDelay: `${delay}s` }}>
+        <circle r="13" fill={color as string} stroke="#f7ecd6" strokeWidth="2"/>
+        <path d="M-6-3q6-6 11 0" stroke="#fff8e8" strokeWidth="2" fill="none"/>
+      </g>
+    </g>)}
+    <text className="bb8-idle-juggle-word" x="606" y="132" fill="#f2e2b8" fontFamily="system-ui" fontSize="17">oops!</text>
+  </g>;
+}
+
+function BookBalance() {
+  return <g transform="translate(510 176) rotate(6)" aria-label="A storybook balanced on his dome">
+    <g className="bb8-idle-book">
+      <path d="M-52-15q26-7 52 2q26-9 52-2v30q-26-6-52 3q-26-9-52-3z" fill="#e9dec1" stroke="#b38660" strokeWidth="3"/>
+      <path d="M0-13v30m-34-18q17-4 30 2m40-2q17-4 30 2" stroke="#b1a589" strokeWidth="1.6" fill="none"/>
+    </g>
+  </g>;
+}
+
+function TiptoeMarks() {
+  return <g aria-label="Sneaky tiptoe marks">
+    <g className="bb8-idle-tiptoe-marks" fill="none" stroke="#e5d3ad" strokeWidth="3" strokeLinecap="round">
+      <path d="M372 424q-9 8-18 0"/>
+      <path d="M374 402q-9 8-18 0"/>
+      <path d="M584 424q9 8 18 0"/>
+      <path d="M582 402q9 8 18 0"/>
+    </g>
+    <text className="bb8-idle-tiptoe-word" x="562" y="202" fill="#f0e1bd" fontFamily="system-ui" fontSize="17">shh…</text>
+  </g>;
+}
+
+function MarbleRamp() {
+  return <g aria-label="A marble rolling down a little ramp">
+    <path d="M588 330 690 378" stroke="#c7a274" strokeWidth="10" strokeLinecap="round"/>
+    <path d="M602 340v62m76-34v28" stroke="#a48660" strokeWidth="6" strokeLinecap="round"/>
+    <path d="M584 402h124" stroke="#b49369" strokeWidth="8" strokeLinecap="round"/>
+    <path d="M690 378l6 20" stroke="#c7a274" strokeWidth="5" strokeLinecap="round"/>
+    <g className="bb8-idle-marble">
+      <circle cx="600" cy="316" r="10" fill="#98b8bf" stroke="#f1ead6" strokeWidth="2"/>
+      <path d="M594 312q6-5 11 0" stroke="#e5f0ed" strokeWidth="2" fill="none"/>
+    </g>
+    <g transform="translate(716 380)">
+      <g className="bb8-idle-marble-bell">
+        <path d="M-10 5q0-18 10-18t10 18z" fill="#dfc681" stroke="#a88b4d" strokeWidth="2"/>
+        <circle cy="8" r="3" fill="#a88b4d"/>
+      </g>
+    </g>
+    <g className="bb8-idle-marble-ring" fill="none" stroke="#e3cf9f" strokeWidth="2">
+      <circle cx="716" cy="376" r="12"/>
+      <circle cx="716" cy="376" r="19"/>
+    </g>
+  </g>;
+}
+
+function SnowGlobeArt() {
+  return <g transform="translate(620 386)" aria-label="A snow globe">
+    <ellipse cy="46" rx="36" ry="10" fill="#1c2824" opacity=".12"/>
+    <g className="bb8-idle-snowglobe">
+      <path d="M-34 34h68l-8 17h-52z" fill="#b8976d" stroke="#8f7352" strokeWidth="2"/>
+      <rect x="-10" y="50" width="20" height="8" rx="2" fill="#a48662"/>
+      <circle cy="-6" r="38" fill="#c7dedd" fillOpacity=".35" stroke="#e4eee6" strokeWidth="3"/>
+      <path d="M-26-14q8-20 27-21" fill="none" stroke="#eff8ee" strokeWidth="3" opacity=".6"/>
+      <path d="M-26 20q24 11 50 0" fill="#e6e4d0" opacity=".7"/>
+      <circle cx="2" cy="15" r="8" fill="#f4f5ee"/>
+      <circle cx="2" cy="3" r="5.5" fill="#f4f5ee"/>
+      <circle cx="0" cy="2" r="1" fill="#52645a"/>
+      <circle cx="4" cy="2" r="1" fill="#52645a"/>
+      {Array.from({ length: 7 }, (_, index) => <circle key={index} className="bb8-idle-globe-flake" cx={-24 + (index * 13) % 46} cy={-26 + (index * 19) % 40} r={index % 2 ? 1.6 : 2.2} fill="#f8fbf4" style={{ animationDelay: `${index * 0.42}s` }}/>)}
+    </g>
+  </g>;
+}
+
+function TickleFeather() {
+  return <g aria-label="A floating feather">
+    <g className="bb8-idle-feather">
+      <path d="M648 230q-36 22-58 30" stroke="#d6c7a1" strokeWidth="3" fill="none" strokeLinecap="round"/>
+      <path d="M600 240q-30-34-26-61q31 10 44 42q-6 15-18 19z" fill="#e7d9bd" stroke="#bfad8d" strokeWidth="2"/>
+      <path d="M578 189q18 24 24 48m-28-33 24 9m-18-24 20 11" stroke="#b5a17f" strokeWidth="1.6" fill="none"/>
+    </g>
+    <text className="bb8-idle-tickle-word" x="560" y="170" fill="#f2e6c4" fontFamily="system-ui" fontSize="18">hee-hee!</text>
+  </g>;
+}
+
 // Seasons, the night-light sky, and porthole weather are drawn with the window so they follow it.
 export function IdlePortholeProps({ id }: { id: string }) {
-  if (id !== 'idle-season' && id !== 'idle-nightlight') return null;
+  if (id !== 'idle-season' && id !== 'idle-nightlight' && id !== 'idle-cloudwatch' && id !== 'idle-robin') return null;
   const preview = readIdlePreview(window.location.search);
   const season = preview?.season ?? seasonLook(new Date().getMonth() + 1, new Date().getHours());
   return <g className="bb8-idle-props" strokeLinecap="round" strokeLinejoin="round">
@@ -247,6 +466,8 @@ export function IdlePortholeProps({ id }: { id: string }) {
       {[[660, 130], [710, 170], [760, 120], [800, 200], [690, 220]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1.6 : 1} fill="#f4efe0"/>)}
       <path className="bb8-shooting" d="M640 110 l46 18" stroke="#f7f1d8" strokeWidth="2"/>
     </svg>}
+    {id === 'idle-cloudwatch' && <CloudWatchWindow/>}
+    {id === 'idle-robin' && <RobinWindow/>}
   </g>;
 }
 
@@ -311,5 +532,17 @@ export function IdleBehaviorProps({ id }: { id: string }) {
       <path className="bb8-morning-stretch" d="M400 300 l-16-10 M560 290 l16-10" stroke="#efe3c6" strokeWidth="3"/>
     </g>}
     {id === 'idle-bored' && <text className="bb8-bored-dots" x="390" y="200" fill="#efe3c6" fontFamily="system-ui" fontSize="22">…</text>}
+    {id === 'idle-radio' && <RadioHour/>}
+    {id === 'idle-bubblewrap' && <BubbleWrap/>}
+    {id === 'idle-shadowpuppet' && <ShadowPuppet/>}
+    {id === 'idle-somersault' && <SomersaultTrail/>}
+    {id === 'idle-snail' && <SnailVisit/>}
+    {id === 'idle-kite' && <Kite/>}
+    {id === 'idle-juggle' && <JuggleBalls/>}
+    {id === 'idle-bookbalance' && <BookBalance/>}
+    {id === 'idle-tiptoe' && <TiptoeMarks/>}
+    {id === 'idle-marble' && <MarbleRamp/>}
+    {id === 'idle-snowglobe' && <SnowGlobeArt/>}
+    {id === 'idle-tickle' && <TickleFeather/>}
   </g>;
 }
