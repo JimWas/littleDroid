@@ -2,6 +2,9 @@
 
 A cozy, interactive BB-8 nursery: a little peace of mind from a galaxy far, far away.
 
+> Deploying or reconnecting `jimwashkau.com`? See [VERCEL_SETUP.md](./VERCEL_SETUP.md)
+> for the Vercel project settings, environment variables, domains, and deploy hook.
+
 ## Features
 
 - Animated nursery with sleeping, idle, busy, and awake routines.
