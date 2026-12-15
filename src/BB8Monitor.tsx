@@ -108,6 +108,9 @@ function readSoundLevel(storageKey: string, fallback: number): number {
   } catch { return fallback; }
 }
 
+/** The droid voice channel runs quiet next to the sustained lullaby, so give it a standing clarity boost. */
+const VOICE_BOOST = 2.5;
+
 function Fold({ kind, title, hint, children }: { kind: string; title: string; hint: string; children: ReactNode }) {
   return <details className={`bb8-fold bb8-fold-${kind}`}>
     <summary>
@@ -751,7 +754,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
         musicGainRef.current.gain.value = musicVolumeRef.current / 100;
         musicGainRef.current.connect(masterRef.current);
         voiceGainRef.current = audioRef.current.createGain();
-        voiceGainRef.current.gain.value = voiceVolumeRef.current / 100;
+        voiceGainRef.current.gain.value = (voiceVolumeRef.current / 100) * VOICE_BOOST;
         voiceGainRef.current.connect(masterRef.current);
       }
       const context = audioRef.current;
@@ -780,7 +783,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     if (!context) return;
     masterRef.current?.gain.setTargetAtTime(volume / 100, context.currentTime, .1);
     musicGainRef.current?.gain.setTargetAtTime(musicVolume / 100, context.currentTime, .1);
-    voiceGainRef.current?.gain.setTargetAtTime(voiceVolume / 100, context.currentTime, .1);
+    voiceGainRef.current?.gain.setTargetAtTime((voiceVolume / 100) * VOICE_BOOST, context.currentTime, .1);
   }, [volume, musicVolume, voiceVolume]);
   useEffect(() => {
     musicVolumeRef.current = musicVolume;
@@ -1062,7 +1065,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
           </div>
           <BB8Terminal droidName={droidName} event={log[0]} status={status.title} lullaby={lullaby} night={night} onHello={sayHello} onLullaby={toggleLullaby} onNight={() => setNight(!night)}/>
           <div className="bb8-controls"><button className={sound ? 'is-active' : ''} onClick={toggleSound} disabled={danceMode} aria-pressed={sound && !danceMode}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span>Sound <small>{danceMode ? 'resting' : sound ? 'on' : 'off'}</small></span></button><button className={night ? 'is-active' : ''} onClick={() => setNight(!night)} aria-pressed={night}>{night ? <Sun size={19}/> : <Moon size={19}/>}<span>Night vision</span></button><button onClick={saveSnapshot}><Camera size={19}/><span>Snapshot</span></button><button className={roomEditing ? 'is-active' : ''} onClick={() => setRoomEditor(!roomEditing)} disabled={danceMode} aria-pressed={roomEditing && !danceMode} aria-label={roomEditing ? 'Done editing the room' : 'Edit room'}><Pencil size={19}/><span>{roomEditing ? 'Done' : 'Edit room'}</span></button><div className="bb8-controls-note"><span className="bb8-status-dot"/> {danceMode ? dancePlaying ? 'Mellow house playing' : 'A quiet sway together' : lullaby ? 'Lullaby playing' : 'All cozy here'}</div></div>
-          <div className="bb8-sound-mix" aria-label="Sound settings"><label className="bb8-volume">Nursery volume <input disabled={danceMode} type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><span>{volume}%</span></label><label className="bb8-volume">Lullaby music <input disabled={danceMode} type="range" min="0" max="100" value={musicVolume} onChange={event => setMusicVolume(Number(event.target.value))}/><span>{musicVolume}%</span></label><label className="bb8-volume">Droid voices &amp; beeps <input disabled={danceMode} type="range" min="0" max="100" value={voiceVolume} onChange={event => setVoiceVolume(Number(event.target.value))}/><span>{voiceVolume}%</span></label><small className="bb8-sound-mix-note">Balance the lullaby against {droidName}’s beeps, boops and chatter. Saved on this device.</small></div>
+          <div className="bb8-sound-mix" aria-label="Sound settings"><label className="bb8-volume">Nursery volume <input disabled={danceMode} type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><span>{volume}%</span></label><label className="bb8-volume">Lullaby music <input disabled={danceMode} type="range" min="0" max="100" value={musicVolume} onChange={event => setMusicVolume(Number(event.target.value))}/><span>{musicVolume}%</span></label><label className="bb8-volume">Droid voices &amp; beeps <input disabled={danceMode} type="range" min="0" max="100" value={voiceVolume} onChange={event => setVoiceVolume(Number(event.target.value))}/><span>{voiceVolume}%</span></label><small className="bb8-sound-mix-note">Balance the lullaby against {droidName}’s beeps, boops and chatter. Droid voices get an extra clarity boost. Saved on this device.</small></div>
           <a className="bb8-sound-workshop-link" href={`${resident === 'bb9e' ? '/bb9' : '/bb8'}?sound-workshop=1`}>✦ Make your own droid sounds</a>
           <button type="button" className="bb8-sound-workshop-link" onClick={() => { if (activity === 'sleeping') chooseActivity('up'); setTalkOpen(open => !open); }}>🎙 Talk with {droidName}</button>
           <Fold kind="cheer" title="Cheer me on" hint="Timed pep talks and happy beeps">
