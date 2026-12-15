@@ -15,6 +15,20 @@ export const buddyProfiles: Record<BuddyId,{mission:string;note:string;kind:'rov
  vikram:{mission:'Chandrayaan-3 lunar lander',note:'A steady little friend who makes room for everyone.',kind:'lander',side:'left',greeting:'Vikram settles four little landing feet and offers a gentle welcome blink. A happy nod makes this nursery feel like home.',ritualTitle:'Vikram’s welcoming ramp',ritual:'Vikram lays out a tiny pretend ramp and checks that every little wheel has a smooth path. Thoughtful friends make room for each other.',notes:[392,494,587,784]},
  pragyan:{mission:'Chandrayaan-3 lunar rover',note:'Six little wheels, one thoughtful moon explorer.',kind:'rover',side:'right',greeting:'Pragyan rolls in with a careful little pause, then gives a proud camera nod. Another moon-sized friendship begins.',ritualTitle:'Pragyan’s moon trail',ritual:'Pragyan follows three little paper moons across the floor. A friend watches patiently and celebrates the smallest brave roll.',notes:[494,659,587,740]},
 };
+export const buddyWikipedia: Record<BuddyId,string> = {
+ percy:'https://en.wikipedia.org/wiki/Perseverance_(rover)',
+ oppy:'https://en.wikipedia.org/wiki/Opportunity_(rover)',
+ ginny:'https://en.wikipedia.org/wiki/Ingenuity_(helicopter)',
+ clippy:'https://en.wikipedia.org/wiki/Office_Assistant',
+ sojourner:'https://en.wikipedia.org/wiki/Sojourner_(rover)',
+ spirit:'https://en.wikipedia.org/wiki/Spirit_(rover)',
+ curiosity:'https://en.wikipedia.org/wiki/Curiosity_(rover)',
+ philae:'https://en.wikipedia.org/wiki/Philae_(spacecraft)',
+ insight:'https://en.wikipedia.org/wiki/InSight',
+ huygens:'https://en.wikipedia.org/wiki/Huygens_(spacecraft)',
+ vikram:'https://en.wikipedia.org/wiki/Chandrayaan-3#Vikram_lander',
+ pragyan:'https://en.wikipedia.org/wiki/Pragyan_(Chandrayaan-3)',
+};
 export function pickBuddy(previous:BuddyId|null,random=Math.random):BuddyId {
  const choices=(Object.keys(buddyNames) as BuddyId[]).filter(id=>id!==previous);
  return choices[Math.min(choices.length-1,Math.max(0,Math.floor(random()*choices.length)))];

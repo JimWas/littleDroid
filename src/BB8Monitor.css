@@ -139,8 +139,11 @@
 .bb8-buddy-heading h2{font-size:23px;font-weight:500;margin:0 0 7px}.bb8-buddy-heading p:last-child{font-size:11px;color:#7d8973;margin:0}.bb8-buddy-heading .bb8-eyebrow{margin-bottom:8px}
 .bb8-buddy-heading>button{border:1px solid #b6c6a7;border-radius:8px;background:#fafbf4;color:#557047;padding:11px 14px;font-size:10px;flex-shrink:0}
 .bb8-buddy-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.bb8-buddy-cards>button{display:flex;align-items:center;text-align:left;gap:12px;border:1px solid #d7dfcd;background:#fffefa;border-radius:12px;padding:12px;color:#455a41;min-width:0;transition:background .2s,border-color .2s}
-.bb8-buddy-cards>button:hover{background:#f7f7ec}.bb8-buddy-cards>button.is-visiting{border-color:#86a17c;background:#e1ebd9}
+.bb8-buddy-card{display:flex;flex-direction:column;border:1px solid #d7dfcd;background:#fffefa;border-radius:12px;padding:12px;color:#455a41;min-width:0;transition:background .2s,border-color .2s}
+.bb8-buddy-card:hover{background:#f7f7ec}.bb8-buddy-card.is-visiting{border-color:#86a17c;background:#e1ebd9}
+.bb8-buddy-card>button{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-width:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.bb8-buddy-wiki{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:auto;padding-top:10px;font-size:10px;color:#557047;text-decoration:underline;text-underline-offset:2px}
+.bb8-buddy-wiki:hover{color:#a85e38}
 .bb8-buddy-cards img{width:100px;height:120px;object-fit:contain;flex-shrink:0}.bb8-buddy-cards strong{font-size:19px;font-weight:550;display:block}.bb8-buddy-cards small{font-size:9px;display:block;margin:4px 0 8px;color:#7d8873}
 .bb8-buddy-cards button>span>span{font-size:10px;line-height:1.6;display:block;color:#7a8970}.bb8-buddy-cards em{font-size:9px;display:block;margin-top:12px;font-style:normal;color:#708b63}.bb8-buddy-note{font-size:10px;color:#78866b;margin:16px 0 0;line-height:1.6}
 .bb8-visitor-percy{animation:bb8-percy-roll 13s ease-in-out infinite}.bb8-visitor-oppy{animation:bb8-oppy-roll 16s ease-in-out infinite}.bb8-visitor-ginny{animation:bb8-ginny-hover 6s ease-in-out infinite}
@@ -225,14 +228,14 @@
 .bb8-page.is-dark{color-scheme:dark;background:#111916;color:#dce5dc;--bb8-orange:#e2a17c;--bb8-green:#a4c2ad;--bb8-line:#35463d;--bb8-muted:#aebcaf;--bb8-panel:#1b2721;--bb8-raised:#26372d}
 .bb8-page.is-dark ::selection{background:#765342;color:#fff4e6}
 .bb8-page.is-dark :is(button,a,input,select):focus-visible{outline:3px solid #e2a17c;outline-offset:4px}
-.bb8-page.is-dark :is(.bb8-monitor-heading,.bb8-controls,.bb8-care-card,.bb8-plush-picker,.bb8-wall-controls,.bb8-buddy-cards>button,.bb8-theme-toggle){background:var(--bb8-panel);color:#dce5dc;border-color:var(--bb8-line)}
+.bb8-page.is-dark :is(.bb8-monitor-heading,.bb8-controls,.bb8-care-card,.bb8-plush-picker,.bb8-wall-controls,.bb8-buddy-card,.bb8-theme-toggle){background:var(--bb8-panel);color:#dce5dc;border-color:var(--bb8-line)}
 .bb8-page.is-dark :is(.bb8-status-card,.bb8-buddy-section,.bb8-availability,.bb8-milestones){background:#202e25;border-color:var(--bb8-line)}
 .bb8-page.is-dark :is(.bb8-wordmark,.bb8-wall-controls strong,.bb8-plush-choices strong,.bb8-buddy-cards strong){color:#dce5dc}
 .bb8-page.is-dark :is(.bb8-home,.bb8-header-note,.bb8-eyebrow,.bb8-intro>div>p:last-child,.bb8-availability small,.bb8-monitor-heading>span,.bb8-controls button,.bb8-controls button small,.bb8-controls-note,.bb8-feed-caption,.bb8-card-label,.bb8-status-card>p,.bb8-reading-row span,.bb8-reading-row strong small,.bb8-pretend-label,.bb8-care-card>p,.bb8-journal-heading>span,.bb8-log p,.bb8-log time,.bb8-bottom-note,.bb8-bottom-note a,.bb8-footer,.bb8-volume,.bb8-play-controls,.bb8-play-controls small,.bb8-routine-controls,.bb8-routine-controls small,.bb8-plush-heading p:last-child,.bb8-plush-choices span,.bb8-plush-choices small,.bb8-plush-selected>span,.bb8-plush-selected small,.bb8-plush-footnote,.bb8-wall-controls>div:first-child,.bb8-wall-controls>div:first-child span,.bb8-wall-controls>p,.bb8-buddy-heading p:last-child,.bb8-buddy-cards small,.bb8-buddy-cards button>span>span,.bb8-buddy-cards em,.bb8-buddy-note,.bb8-surprise-controls>span,.bb8-milestones p,.bb8-milestones time){color:var(--bb8-muted)}
 .bb8-page.is-dark :is(.bb8-sleep-icon,.bb8-availability>span,.bb8-log-icon,.bb8-status-pills span){background:#2e4334;color:#bad3b6}
 .bb8-page.is-dark :is(.bb8-reading-row,.bb8-reading-row>div+div,.bb8-logo){border-color:#425448}
 .bb8-page.is-dark :is(.bb8-lullaby-button,.bb8-routine-controls button,.bb8-play-controls select,.bb8-wall-actions button,.bb8-wall-actions label,.bb8-plush-heading>button,.bb8-plush-choices>button,.bb8-plush-selected button,.bb8-buddy-actions button,.bb8-surprise-controls button){background:var(--bb8-raised);color:#c3d4bd;border-color:#465d48}
-.bb8-page.is-dark :is(.bb8-theme-toggle:hover,.bb8-controls button:hover,.bb8-lullaby-button:hover,.bb8-lullaby-button.is-active,.bb8-routine-controls button:hover,.bb8-routine-controls button[aria-pressed=true],.bb8-plush-heading>button:not(:disabled):hover,.bb8-plush-choices>button:hover,.bb8-plush-choices>button.is-selected,.bb8-plush-selected button:hover,.bb8-buddy-cards>button:hover,.bb8-buddy-cards>button.is-visiting,.bb8-surprise-controls button[aria-pressed=true]){background:#344b37;color:#d8e8cf;border-color:#6a8767}
+.bb8-page.is-dark :is(.bb8-theme-toggle:hover,.bb8-controls button:hover,.bb8-lullaby-button:hover,.bb8-lullaby-button.is-active,.bb8-routine-controls button:hover,.bb8-routine-controls button[aria-pressed=true],.bb8-plush-heading>button:not(:disabled):hover,.bb8-plush-choices>button:hover,.bb8-plush-choices>button.is-selected,.bb8-plush-selected button:hover,.bb8-buddy-card:hover,.bb8-buddy-card.is-visiting,.bb8-surprise-controls button[aria-pressed=true]){background:#344b37;color:#d8e8cf;border-color:#6a8767}
 .bb8-page.is-dark .bb8-controls button.is-active{background:#48352a;color:#efbb96}
 .bb8-page.is-dark .bb8-hello-button{background:#905032;color:#fff1e5;border-color:#b77a54}
 .bb8-page.is-dark .bb8-hello-button:hover{background:#a6603e}
@@ -298,3 +301,6 @@
 
 /* Keep the collapsed menu bars evenly spaced through the fieldset boundary. */
 .dad-paused-nursery-controls>.bb8-fold:first-child{margin-top:0}
+
+.bb8-page.is-dark .bb8-buddy-wiki{color:#a9c6b6}
+.bb8-page.is-dark .bb8-buddy-wiki:hover{color:#e2a17c}

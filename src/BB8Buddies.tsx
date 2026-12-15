@@ -1,4 +1,4 @@
-import { buddyNames, buddyProfiles, type BuddyId, type NewBuddyId } from './BB8BuddyCatalog';
+import { buddyNames, buddyProfiles, buddyWikipedia, type BuddyId, type NewBuddyId } from './BB8BuddyCatalog';
 import { SpaceBuddyArt, SpaceBuddyAvatar } from './BB8SpaceBuddyModels';
 import percy from './assets/bb8-buddies/percy.png';
 import oppy from './assets/bb8-buddies/oppy.png';
@@ -6,7 +6,7 @@ import ginny from './assets/bb8-buddies/ginny.png';
 
 
 const legacyImages: Partial<Record<BuddyId,string>> = {percy,oppy,ginny};
-const buddies = (Object.keys(buddyNames) as BuddyId[]).map(id=>({id,name:buddyNames[id],...buddyProfiles[id],image:legacyImages[id]}));
+const buddies = (Object.keys(buddyNames) as BuddyId[]).map(id=>({id,name:buddyNames[id],...buddyProfiles[id],image:legacyImages[id],wikipedia:buddyWikipedia[id]}));
 
 export function NurseryBuddies({ visiting, sleeping, moment, droidName = 'BB-8' }: { droidName?: string; visiting: string[]; sleeping: boolean; moment?:string }) {
   const guests=buddies.filter(buddy=>visiting.includes(buddy.id));
@@ -38,9 +38,12 @@ export default function BuddyVisits({ visiting, sleeping, automatic, surprise, o
     <div className="bb8-surprise-controls"><button aria-pressed={automatic} onClick={onAutomatic}>Surprise visits <strong>{automatic ? 'on' : 'off'}</strong></button><span>{automatic ? 'One buddy at a time, with peaceful gaps. No surprise arrivals during naps.' : 'Manual invitations only. Invite whoever you like below.'}</span></div>
     <div className="bb8-buddy-cards">{buddies.map(buddy => {
       const invited = visiting.includes(buddy.id);
-      return <button key={buddy.id} className={invited ? 'is-visiting' : ''} aria-label={`${invited ? 'Send home' : 'Invite'} ${buddy.name}`} aria-pressed={invited} onClick={() => onChange(invited ? visiting.filter(id => id !== buddy.id) as BuddyId[] : [...visiting, buddy.id] as BuddyId[])}>
-        <span className="space-buddy-avatar">{buddy.image ? <img src={buddy.image} alt=""/> : <SpaceBuddyAvatar id={buddy.id as NewBuddyId}/>}</span><span><strong>{buddy.name}</strong><small>{buddy.mission}</small><span>{buddy.note}</span><em>{invited ? 'Visiting · tap to say goodbye' : 'Tap to invite'}</em></span>
-      </button>;
+      return <div key={buddy.id} className={`bb8-buddy-card${invited ? ' is-visiting' : ''}`}>
+        <button className={invited ? 'is-visiting' : ''} aria-label={`${invited ? 'Send home' : 'Invite'} ${buddy.name}`} aria-pressed={invited} onClick={() => onChange(invited ? visiting.filter(id => id !== buddy.id) as BuddyId[] : [...visiting, buddy.id] as BuddyId[])}>
+          <span className="space-buddy-avatar">{buddy.image ? <img src={buddy.image} alt=""/> : <SpaceBuddyAvatar id={buddy.id as NewBuddyId}/>}</span><span><strong>{buddy.name}</strong><small>{buddy.mission}</small><span>{buddy.note}</span><em>{invited ? 'Visiting · tap to say goodbye' : 'Tap to invite'}</em></span>
+        </button>
+        <a className="bb8-buddy-wiki" href={buddy.wikipedia} target="_blank" rel="noreferrer" aria-label={`Learn about ${buddy.name} on Wikipedia (opens in a new tab)`}>Wikipedia <span aria-hidden="true">↗</span></a>
+      </div>;
     })}</div>
     {!sleeping && (onHandshake || onRitual) && visiting.length > 0 && <div className="bb8-playdate-buttons">{buddies.filter(buddy => visiting.includes(buddy.id)).map(buddy => <span key={buddy.id}>{onGreet && <button onClick={() => onGreet(buddy.id)}>Greet {buddy.name}</button>} {onHandshake && <button onClick={() => onHandshake(buddy.id)}>Secret handshake with {buddy.name}</button>} {onRitual && <button onClick={() => onRitual(buddy.id)}>Little ritual with {buddy.name}</button>}</span>)}</div>}
     <p className="bb8-buddy-note" role="status">{visiting.length ? sleeping ? `Quiet company: his buddies settle down while ${droidName} recharges.` : surprise ? 'A surprise visitor! They’ll stay a minute or two, then wave goodbye. You can send them home sooner.' : 'Your invited buddies stay until you send them home. Surprise visits wait while they’re here.' : automatic ? `Just ${droidName} for now. A buddy will drop by after some quiet time.` : `Just ${droidName} for now. His friends are a little invitation away.`}</p>

@@ -9,7 +9,7 @@ import ts from 'typescript';
 const require=createRequire(import.meta.url);
 const asModule=source=>`data:text/javascript;base64,${Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText).toString('base64')}`;
 const catalogUrl=asModule(await readFile(new URL('../src/BB8BuddyCatalog.ts',import.meta.url),'utf8'));
-const {buddyNames,buddyProfiles,pickBuddy}=await import(catalogUrl);
+const {buddyNames,buddyProfiles,buddyWikipedia,pickBuddy}=await import(catalogUrl);
 const rulesSource=(await readFile(new URL('../src/BB8PlaydateRules.ts',import.meta.url),'utf8')).replace("'./BB8BuddyCatalog'",JSON.stringify(catalogUrl));
 const {greetingFor,handshakeFor,ritualFor}=await import(asModule(rulesSource));
 const modelSource=(await readFile(new URL('../src/BB8SpaceBuddyModels.tsx',import.meta.url),'utf8')).replace("import './BB8SpaceBuddies.css';",'');
@@ -20,6 +20,13 @@ test('the newer buddies join the original three without replacing them',()=>{
  for(const id of ['percy','oppy','ginny',...newIds]) {assert.ok(buddyNames[id]);assert.ok(buddyProfiles[id].mission);}
  assert.equal(new Set(newIds.map(id=>buddyProfiles[id].mission)).size,9);
  assert.equal(buddyProfiles.clippy.kind,'paperclip');
+});
+test('every buddy has a Wikipedia link',()=>{
+ assert.deepEqual(Object.keys(buddyWikipedia).sort(),Object.keys(buddyNames).sort());
+ for(const id of Object.keys(buddyNames)){
+  assert.match(buddyWikipedia[id],/^https:\/\/en\.wikipedia\.org\/wiki\/[A-Za-z0-9_()#-]+$/);
+  assert.notEqual(buddyWikipedia[id],'https://en.wikipedia.org/wiki/');
+ }
 });
 test('every buddy can visit automatically and the last visitor is not immediately repeated',()=>{
  for(const previous of [null,...Object.keys(buddyNames)]) {
