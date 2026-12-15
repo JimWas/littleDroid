@@ -66,12 +66,19 @@ export default function DroidConversationModal({ resident, onClose }: { resident
     liveMode.current = false;
     setListening(false);
     setInterim('');
-    try {
-      recognition.current?.stop();
-    } catch {
-      // ignore if already stopped
-    }
+    const loose = recognition.current;
     recognition.current = null;
+    if (loose) {
+      // Detach first so an old recognizer cannot fire onend and restart after cleanup.
+      loose.onend = null;
+      loose.onerror = null;
+      loose.onresult = null;
+      try {
+        loose.stop();
+      } catch {
+        // ignore if already stopped
+      }
+    }
   }, []);
 
   useEffect(() => () => {
@@ -183,6 +190,14 @@ export default function DroidConversationModal({ resident, onClose }: { resident
       liveMode.current = false;
     }
   }, [playNotes, resident, stopListening]);
+
+  // Opening “Talk with …” should go straight to voice. The modal is opened by a
+  // click, so browsers treat this as the user gesture for the mic permission.
+  useEffect(() => {
+    if (!speechSupported) return;
+    startListening();
+    return stopListening;
+  }, [speechSupported, startListening, stopListening]);
 
   function sendText(textToSend: string) {
     const trimmed = textToSend.trim();
