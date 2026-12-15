@@ -1,0 +1,19 @@
+name: Publish nursery
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  redeploy-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Redeploy jimwashkau.com
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "VERCEL_DEPLOY_HOOK is not set. The website still picks up littleDroid main on its scheduled refresh."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK"
