@@ -273,8 +273,12 @@
 .bb8-fold-album .bb8-wall-controls>div:first-child,
 .bb8-fold-cheer .bb8-cheer-heading>div:first-child,
 .bb8-fold-buddies .bb8-buddy-heading>div:first-child,
-.bb8-fold-cuddles .bb8-plush-heading>div:first-child{display:none}
-.bb8-fold-cheer .bb8-cheer-heading,.bb8-fold-buddies .bb8-buddy-heading,.bb8-fold-cuddles .bb8-plush-heading{justify-content:flex-end}
+.bb8-fold-cuddles .bb8-plush-heading>div:first-child,
+.bb8-fold-sessions .dad-session-heading>div:first-child{display:none}
+.bb8-fold-cheer .bb8-cheer-heading,.bb8-fold-buddies .bb8-buddy-heading,.bb8-fold-cuddles .bb8-plush-heading,.bb8-fold-sessions .dad-session-heading{justify-content:flex-end}
+.bb8-fold-options .bb8-fold-body{padding:2px 18px 15px}
+.bb8-fold-options .bb8-play-controls:first-child{margin-top:8px}
+.bb8-fold-options .bb8-routine-controls{margin-bottom:0}
 .bb8-page.is-dark .bb8-fold{background:var(--bb8-panel)}
 .bb8-page.is-dark .bb8-fold>summary{color:#dce5dc}
 .bb8-page.is-dark .bb8-fold>summary:hover{background:var(--bb8-raised)}
@@ -291,3 +295,7 @@
 .bb8-page.is-dark .bb8-sound-mix .bb8-volume{color:var(--bb8-muted)}
 .bb8-page.is-dark .bb8-sound-mix-note{color:var(--bb8-muted)}
 @media(max-width:600px){.bb8-fold>summary{padding:13px 15px}.bb8-fold-title{font-size:14px}.bb8-sound-mix .bb8-volume{grid-template-columns:126px minmax(0,1fr) 36px;gap:7px;font-size:10px}.bb8-sound-mix{padding:11px}}
+
+/* Keep the collapsed menu bars evenly spaced through the fieldset boundary. */
+.dad-paused-nursery-controls>.bb8-fold:first-child{margin-top:0}
+.bb8-monitor>.bb8-fold:last-of-type{margin-bottom:0}
