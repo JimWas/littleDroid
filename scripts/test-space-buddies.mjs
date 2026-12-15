@@ -44,7 +44,12 @@ test('every newer buddy model renders awake and asleep without duplicate SVG ide
   const asleep=renderToStaticMarkup(React.createElement(SpaceBuddyAvatar,{id,sleeping:true}));
   assert.match(awake,/<svg/);assert.match(awake,/role="img"/);assert.notEqual(awake,asleep);
   assert.ok(!awake.includes('NaN'));assert.ok(!awake.includes('undefined'));assert.ok(!awake.includes('id="'));
-  if (id === 'clippy') assert.match(awake, /paperclip pal/);
+  if (id === 'clippy') {
+   assert.match(awake, /M68 162V86/);
+   assert.match(awake, /x="150" y="122"/);
+   assert.doesNotMatch(asleep, /x="150" y="122"/);
+   assert.match(asleep, /M68 162V86/);
+  }
   drawings.add(awake);
  }
  assert.equal(drawings.size,9);
