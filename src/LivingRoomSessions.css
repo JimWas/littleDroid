@@ -1,8 +1,11 @@
 .dad-living-room{animation:dad-room-arrival .8s ease-out both}
 @keyframes dad-room-arrival{from{opacity:.45}to{opacity:1}}
-.dad-droid-dance{transform-origin:0 0;animation:dad-droid-sway calc(var(--dad-beat)*4) ease-in-out infinite}
-.dad-little-bb9e{animation-delay:calc(var(--dad-beat)*2)}
-@keyframes dad-droid-sway{0%,100%{transform:translateX(-3px) rotate(-1.5deg)}50%{transform:translateX(3px) rotate(1.5deg)}}
+.dad-droid-dance{transform-origin:0 -18px;animation:dad-bb8-dance calc(var(--dad-beat)*2) ease-in-out infinite}
+.dad-little-bb9e{animation-name:dad-bb9e-dance;animation-delay:calc(var(--dad-beat))}
+@keyframes dad-bb8-dance{0%,100%{transform:translate(0,0) rotate(-3deg)}25%{transform:translate(8px,-12px) rotate(5deg)}50%{transform:translate(14px,-2px) rotate(7deg)}75%{transform:translate(4px,-9px) rotate(-2deg)}}
+@keyframes dad-bb9e-dance{0%,100%{transform:translate(0,0) rotate(3deg)}50%{transform:translate(-12px,-7px) rotate(-6deg)}}
+.dad-speaker-pulse{transform-box:fill-box;transform-origin:center;animation:dad-speaker var(--dad-beat) ease-in-out infinite}
+@keyframes dad-speaker{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .dad-living-room .bb8-head{animation:dad-little-head-bob calc(var(--dad-beat)*2) ease-in-out infinite!important;transform-origin:478px 265px}
 @keyframes dad-little-head-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
 .dad-star-projector{transform-origin:480px 260px;animation:dad-projector-drift 90s ease-in-out infinite alternate}
@@ -25,4 +28,4 @@
 .dad-paused-nursery-controls{margin:0;padding:0;border:0;min-inline-size:0}
 .bb8-page.is-dark .dad-session-controls{background:#26382c;border-color:#4e624a;color:#d4dec6}.bb8-page.is-dark .dad-session-controls p{color:#b3c4a8}
 @media(max-width:600px){.dad-session-heading{gap:10px}.dad-session-controls{padding:14px}.dad-session-controls h3{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.dad-living-room,.dad-droid-dance,.dad-living-room .bb8-head,.dad-star-projector,.dad-living-room.is-double-nod .dad-little-bb9e .bb8-head,.dad-living-room.is-double-nod .dad-little-bb8{animation:none!important}.dad-toggle-track i{transition:none}}
+@media(prefers-reduced-motion:reduce){.dad-living-room,.dad-droid-dance,.dad-speaker-pulse,.dad-living-room .bb8-head,.dad-star-projector,.dad-living-room.is-double-nod .dad-little-bb9e .bb8-head,.dad-living-room.is-double-nod .dad-little-bb8{animation:none!important}.dad-toggle-track i{transition:none}}

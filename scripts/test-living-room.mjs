@@ -45,6 +45,17 @@ test('a delayed background timer never replays a backlog of beats',t=>{
  for(const source of ctx.sources.slice(before))assert.ok(source.starts[0]>=120);
  session.stop();
 });
+test('dance mode puts both droids on the floor and leaves the family music in charge',async()=>{
+ const scene=await readFile(new URL('../src/LivingRoomScene.tsx',import.meta.url),'utf8');
+ const monitor=await readFile(new URL('../src/BB8Monitor.tsx',import.meta.url),'utf8');
+ assert.match(scene,/resident="bb8"/);
+ assert.match(scene,/resident="bb9e"/);
+ assert.match(scene,/Dance mode/);
+ assert.match(scene,/Add a little groove/);
+ assert.match(monitor,/danceMode && danceGroove/);
+ assert.doesNotMatch(monitor,/useLivingRoomMusic\(danceMode, audioStarted/);
+ assert.match(monitor,/aria-label=\{danceMode \? 'Stop dance mode' : 'Dance mode'\}/);
+});
 test('suspended or closed audio contexts can stop safely',t=>{
  t.mock.timers.enable({apis:['setInterval','setTimeout']});
  const ctx=audioContext();ctx.state='suspended';const session=startLivingRoomMusic(ctx,40);
