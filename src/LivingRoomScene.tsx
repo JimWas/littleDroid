@@ -29,7 +29,6 @@ export function LivingRoomScene({sceneRef,windowBody,night,doubleNod}: {sceneRef
     <g transform="translate(655 512) scale(.86)"><g className="dad-droid-dance dad-little-bb9e"><g transform="translate(-478 -434)"><DroidAvatar resident="bb9e"/></g></g></g>
     <path d="M300 515q38-20 76 0v23q-38 13-76 0Z" fill="#c8b393" stroke="#e0cfac" strokeWidth="3"/>
     <g className="dad-speaker-pulse" aria-label="A little speaker keeping time with the music"><rect x="80" y="522" width="59" height="73" rx="10" fill="#425a53" stroke="#9eaf9b" strokeWidth="3"/><circle cx="110" cy="563" r="16" fill="#789184" stroke="#b2bfa7" strokeWidth="2"/><circle cx="110" cy="563" r="6" fill="#425a53"/><circle cx="110" cy="537" r="4" fill="#ddc18b"/></g>
-    <g transform="translate(260 344)" aria-label="A stuffed bear enjoying the little dance session"><ellipse cy="36" rx="19" ry="25" fill="#c8ac81"/><circle cx="-12" cy="-7" r="8" fill="#b49570"/><circle cx="12" cy="-7" r="8" fill="#b49570"/><circle cy="7" r="20" fill="#d5b98d"/><circle cx="-6" cy="4" r="2" fill="#556b53"/><circle cx="6" cy="4" r="2" fill="#556b53"/><path d="M-4 13q4 5 8 0" stroke="#8b7555" strokeWidth="2" fill="none"/></g>
     <rect width="960" height="650" fill="#162e29" opacity={night ? .28 : 0} pointerEvents="none"/>
   </svg>;
 }
