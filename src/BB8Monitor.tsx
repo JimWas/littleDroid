@@ -357,7 +357,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
   const lastVoice = useRef<DroidSoundKind | null>(null);
   const lastCustomVoice = useRef<string | null>(null);
   const [log, setLog] = useState<CareEvent[]>(() => readLog(`${resident}-care-log`));
-  const playdate = useDroidPlaydates(activity === 'sleeping', resident, text => setLog(entries => [{time: Date.now(), text}, ...entries].slice(0,12)), pastime?.id === 'playdate-nap', danceMode);
+  const playdate = useDroidPlaydates(activity === 'sleeping', resident, text => setLog(entries => [{time: Date.now(), text}, ...entries].slice(0,12)), pastime?.id === 'playdate-nap', danceMode, Boolean(pastime && playdateActivities.includes(pastime.id)));
   useEffect(() => { droidPresentRef.current = playdate.present; }, [playdate.present]);
   const [milestones, setMilestones] = useState<CareEvent[]>(() => readMilestones(`${resident}-milestones`));
   const milestonesRef = useRef(milestones);
