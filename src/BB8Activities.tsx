@@ -8,6 +8,7 @@ import { CompanionMomentProps } from './BB8CompanionMoments';
 import type { DroidId } from './DroidProfiles';
 import { LearningActivityProps } from './BB8LearningActivities';
 import { IdleBehaviorProps } from './BB8IdleScenes';
+import { DroidSoloMomentProps } from './BB8DroidMoments';
 import type { LittleActivity } from './BB8LittleActivities';
 
 // Props live inside the droid's SVG group so snapshots and night vision include them.
@@ -21,6 +22,7 @@ export function ActivityProps({ activity, resident = 'bb8', world = {nickname:''
     <WorldActivityProps id={activity.id} world={world}/>
     <LearningActivityProps key={activity.id} id={activity.id}/>
     <IdleBehaviorProps key={`idle-${activity.id}`} id={activity.id}/>
+    <DroidSoloMomentProps id={activity.id} resident={resident}/>
     {activity.id === 'violin' && <>
       <path d="M510 285q25 0 18 22q-13 14 0 26q10 27-15 38q-27 7-29-18q-2-15 9-23q10-9-3-21q-9-23 20-24" fill="#b97040" stroke="#75472f" strokeWidth="3"/>
       <path d="m510 337 26-80" stroke="#744d34" strokeWidth="12"/><path d="m510 342 28-83" stroke="#e9d6aa" strokeWidth="2"/>

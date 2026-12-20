@@ -54,3 +54,18 @@ test('ambient and cowboy stories appear automatically, with buddy stories reserv
  for(const id of ['playdate-cowboy-duel','playdate-cowboy-trail']) { assert.ok(!seen.has(id)); assert.ok(shared.has(id)); }
  for(let i=0;i<500;i++) assert.ok(!pickLittleActivity(null,rng,{...awake,sleeping:true}).id.startsWith('ambient-'));
 });
+
+test('new shared moments stay on playdates, and solo moments stay with the right droid',()=>{
+ const rng=random(311),solo=new Set(),nine=new Set(),shared=new Set();
+ const sharedIds=['playdate-mirror','playdate-still','playdate-bolt','playdate-whisper','playdate-race','playdate-ceiling','playdate-lineup'];
+ const bb8Ids=['bb8-antenna','bb8-rocks','bb8-bow'];
+ const bb9eIds=['bb9e-watch','bb9e-stack','bb9e-hello'];
+ for(let i=0;i<20000;i++) {
+  solo.add(pickLittleActivity(null,rng,{...awake,resident:'bb8'}).id);
+  nine.add(pickLittleActivity(null,rng,{...awake,resident:'bb9e'}).id);
+  shared.add(pickLittleActivity(null,rng,{...awake,hasDroidFriend:true,resident:'bb8'}).id);
+ }
+ for(const id of sharedIds) { assert.ok(!solo.has(id),`${id} needs the other droid`); assert.ok(!nine.has(id)); assert.ok(shared.has(id),`${id} should appear during a playdate`); }
+ for(const id of bb8Ids) { assert.ok(solo.has(id),`${id} belongs to BB-8`); assert.ok(!nine.has(id)); assert.ok(!shared.has(id)); }
+ for(const id of bb9eIds) { assert.ok(nine.has(id),`${id} belongs to BB-9E`); assert.ok(!solo.has(id)); assert.ok(!shared.has(id)); }
+});
