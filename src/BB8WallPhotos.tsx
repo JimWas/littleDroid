@@ -8,6 +8,32 @@ type TokenReply = { access_token?: string; error?: string };
 type GoogleIdentity = { accounts: { oauth2: { initTokenClient: (options: { client_id: string; scope: string; callback: (reply: TokenReply) => void; error_callback: () => void }) => { requestAccessToken: () => void } } } };
 const SCOPE = 'https://www.googleapis.com/auth/photospicker.mediaitems.readonly';
 const PHOTO_LIMIT = 50;
+const DEFAULT_WALL_PHOTOS: WallPhoto[] = [
+  'desert-dune-companions.jpg',
+  'gemini_generated_image_v10ipcv10ipcv10i.jpg',
+  'img_8949.jpg',
+  'img_8950.jpg',
+  'img_8965.jpg',
+  'mission-control-with-bb-8.jpg',
+  'nostalgic-nasa-portrait-with-bb-8.jpg',
+  'paris-terrace-with-bb-8-and-bicycle.jpg',
+  'sunset-droid-portrait-at-launch-tower.jpg',
+  'sunset-launchpad-adventure-with-bb-8.jpg',
+  'walking-the-dunes-with-bb-8.jpg',
+  'bb-8e-2.jpg',
+  'bb-9e-2.jpg',
+  'bb-9ee.jpg',
+  'bb8-ee-1.jpg',
+  'bb8-ee.jpg',
+  'bb8-eee.jpg',
+  'bb8-eeee.jpg',
+  'bb8jw.jpg',
+  'bb9-e.jpg',
+  'bb9-eee.jpg',
+  'bb9-eeeee.jpg',
+  'bb9.jpg',
+  'bb9e-2.jpg',
+].map((file) => ({ id: `default-${file}`, data: `/wall-photos/${file}` }));
 let identityPromise: Promise<GoogleIdentity> | undefined;
 function identity(): Promise<GoogleIdentity> {
   if (identityPromise) return identityPromise;
@@ -69,8 +95,8 @@ function savedClientId() {
 }
 
 export function useWallPhotos({ enableGoogle = false, storageKey = 'bb8-private-wall-photos', droidName = 'BB-8' } = {}) {
-  const [photos, setPhotos] = useState<WallPhoto[]>([]);
-  const [current, setCurrent] = useState(0);
+  const [photos, setPhotos] = useState<WallPhoto[]>(DEFAULT_WALL_PHOTOS);
+  const [current, setCurrent] = useState(() => Math.floor(Math.random() * DEFAULT_WALL_PHOTOS.length));
   const [clientId, setClientId] = useState(savedClientId);
   const [setup, setSetup] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,7 +105,13 @@ export function useWallPhotos({ enableGoogle = false, storageKey = 'bb8-private-
   const controllerRef = useRef<AbortController | null>(null);
   useEffect(() => {
     let active = true;
-    void photoStore(undefined, storageKey).then(saved => { if (active) { setPhotos(saved.slice(0, PHOTO_LIMIT)); setCurrent(Math.floor(Math.random() * Math.max(saved.length, 1))); } }).catch(() => {});
+    void photoStore(undefined, storageKey).then(saved => {
+      if (active) {
+        const list = saved.length ? saved.slice(0, PHOTO_LIMIT) : DEFAULT_WALL_PHOTOS;
+        setPhotos(list);
+        setCurrent(Math.floor(Math.random() * Math.max(list.length, 1)));
+      }
+    }).catch(() => {});
     return () => { active = false; controllerRef.current?.abort(); };
   }, [storageKey]);
   useEffect(() => { if (enableGoogle && clientId) void identity().catch(() => {}); }, [clientId, enableGoogle]);
