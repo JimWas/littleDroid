@@ -205,6 +205,7 @@ export const littleActivities = [
   { id: 'bb9e-watch', label: 'Corner watch', title: 'The room is safe', detail: 'BB-9E keeps a quiet corner watch. When the nursery settles, he gives one small nod. All clear, and still loved.' },
   { id: 'bb9e-stack', label: 'Neat stack', title: 'Three blocks, perfectly even', detail: 'BB-9E stacks three blocks until they are perfectly even. Then he straightens the top one. Then he straightens it once more.' },
   { id: 'bb9e-hello', label: 'Shy hello', title: 'Just far enough to be seen', detail: 'BB-9E peeks, hides, and peeks again. Then he rolls out just far enough to be seen, and offers a very small hello.' },
+  { id: 'rocket-launch', label: 'Watching rockets launch from the window', title: 'Three, two, one… liftoff!', detail: 'Pressing right up against the nursery window as a tiny bright rocket arcs into the starry sky, followed by excited cheering beeps.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 
