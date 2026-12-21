@@ -4,7 +4,7 @@ import { otherDroid, playdateTiming } from './BB8PlaydateRules';
 
 function readAutomatic(key: string) { try { return localStorage.getItem(key) !== 'off'; } catch { return true; } }
 
-export function useDroidPlaydates(sleeping: boolean, resident: DroidId, onEvent: (text: string) => void, cozyNap = false, paused = false) {
+export function useDroidPlaydates(sleeping: boolean, resident: DroidId, onEvent: (text: string) => void, cozyNap = false, paused = false, holdGuest = false) {
   const key = `${resident}-droid-playdates`;
   const [automatic, setAutomatic] = useState(() => readAutomatic(key));
   const [invited, setInvited] = useState(false);
@@ -19,10 +19,11 @@ export function useDroidPlaydates(sleeping: boolean, resident: DroidId, onEvent:
   }
   const hasVisited = useRef(false);
   const sleepingRef = useRef(sleeping);
+  const holdRef = useRef(holdGuest);
   const eventRef = useRef(onEvent);
   const guest = otherDroid(resident) === 'bb8' ? 'BB-8' : 'BB-9E';
   const present = allowed && (invited || surprise);
-  useEffect(() => { sleepingRef.current = sleeping; eventRef.current = onEvent; }, [sleeping, onEvent]);
+  useEffect(() => { sleepingRef.current = sleeping; holdRef.current = holdGuest; eventRef.current = onEvent; }, [sleeping, holdGuest, onEvent]);
   useEffect(() => { try { localStorage.setItem(key, automatic ? 'on' : 'off'); } catch { /* Visits still work without storage. */ } }, [key, automatic]);
   useEffect(() => {
     if (paused || !automatic || invited || sleeping) return;
@@ -31,7 +32,12 @@ export function useDroidPlaydates(sleeping: boolean, resident: DroidId, onEvent:
     const arrive = () => {
       if (sleepingRef.current || document.hidden) { timer = window.setTimeout(arrive, 60000); return; }
       hasVisited.current = true; setSurprise(true);
-      timer = window.setTimeout(() => { setSurprise(false); timer = window.setTimeout(arrive, delay(playdateTiming.gap)); }, delay(playdateTiming.stay));
+      const leave = () => {
+        // A shared moment can outlast the visit. Let it finish before the guest goes home.
+        if (holdRef.current) { timer = window.setTimeout(leave, 1000); return; }
+        setSurprise(false); timer = window.setTimeout(arrive, delay(playdateTiming.gap));
+      };
+      timer = window.setTimeout(leave, delay(playdateTiming.stay));
     };
     timer = window.setTimeout(arrive, delay(hasVisited.current ? playdateTiming.gap : playdateTiming.firstGap));
     return () => clearTimeout(timer);

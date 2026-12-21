@@ -192,16 +192,36 @@ export const littleActivities = [
   { id: 'idle-marble', label: 'Marble ramp', title: 'A marble finds its way down', detail: 'He sets a marble at the top of his little wooden ramp. It rolls, dips, and finally dings the tiny bell. He gives the ramp a celebratory nudge.' },
   { id: 'idle-snowglobe', label: 'Snow globe', title: 'A little snowstorm inside', detail: 'He gives a tiny snow globe a gentle shake and watches the flakes drift down. One lands on a little hill, and he decides that is his favorite one.' },
   { id: 'idle-tickle', label: 'Feather tickle', title: 'Hee-hee! Not the antenna!', detail: 'A soft feather drifts by and brushes his dome. He wiggles, giggles, and tries very hard to look like he did not enjoy it.' },
+  { id: 'playdate-mirror', label: 'Mirror practice', title: 'Copy that pose. Almost.', detail: 'BB-9E holds a careful little pose. BB-8 copies it, overshoots, wobbles, and tries again. Close enough to be very proud.' },
+  { id: 'playdate-still', label: 'A one-minute sit-still', title: 'Three seconds. A whole record.', detail: 'BB-9E stays perfectly still for the whole minute. BB-8 lasts three seconds, then celebrates as if he won the galaxy.' },
+  { id: 'playdate-bolt', label: 'The lost bolt', title: 'Found it. Oh. Lost it again.', detail: 'BB-9E finds the missing bolt under the quilt. BB-8 celebrates so loudly the bolt rolls away, and they start the search again.' },
+  { id: 'playdate-whisper', label: 'Whisper lessons', title: 'Shh. A little softer.', detail: 'BB-8 tries his very best whisper. BB-9E was already whispering, and gently shows him how quiet a beep can be.' },
+  { id: 'playdate-race', label: 'Slow roll race', title: 'Winner stops first', detail: 'The rule is simple: whoever stops first wins. BB-9E stops neatly. BB-8 rolls a little farther, then asks for a rematch.' },
+  { id: 'playdate-ceiling', label: 'Ceiling story', title: 'A paper moon and one flashlight', detail: 'One flashlight, a paper moon on the ceiling. BB-9E tells the story. BB-8 adds the sound effects, a little louder than planned.' },
+  { id: 'playdate-lineup', label: 'Toy lineup', title: 'Every plush, and one more', detail: 'BB-9E sets every plush in a careful row. BB-8 helps by adding one more at the end. The line is longer, and both approve.' },
+  { id: 'bb8-antenna', label: 'Antenna tuning', title: 'The mobile and the window', detail: 'BB-8 turns in a slow circle until his antenna lines the mobile up with the window. A tiny nod. Tuned just right.' },
+  { id: 'bb8-rocks', label: 'Rock collection', title: 'His favorite pebble, again', detail: 'BB-8 brings one small pebble. Then he needs to show you the same pebble one more time, because it is still the best one.' },
+  { id: 'bb8-bow', label: 'Practice bow', title: 'A proud dip, then another try', detail: 'BB-8 practices a bow. The first dip tips him just far enough to need a second, steadier try. The second bow is the one he meant.' },
+  { id: 'bb9e-watch', label: 'Corner watch', title: 'The room is safe', detail: 'BB-9E keeps a quiet corner watch. When the nursery settles, he gives one small nod. All clear, and still loved.' },
+  { id: 'bb9e-stack', label: 'Neat stack', title: 'Three blocks, perfectly even', detail: 'BB-9E stacks three blocks until they are perfectly even. Then he straightens the top one. Then he straightens it once more.' },
+  { id: 'bb9e-hello', label: 'Shy hello', title: 'Just far enough to be seen', detail: 'BB-9E peeks, hides, and peeks again. Then he rolls out just far enough to be seen, and offers a very small hello.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 
-export function pickLittleActivity(previous: LittleActivity | null, random = Math.random, context: { sleeping?: boolean; fullyCharged?: boolean; hasBuddies?: boolean; hasDroidFriend?: boolean; hasKeepsakes?: boolean; hasGarden?: boolean; projectFinished?: boolean } = {}): LittleActivity {
+export function activityFitsResident(id: string, resident?: 'bb8' | 'bb9e') {
+  if (id.startsWith('bb8-')) return resident !== 'bb9e';
+  if (id.startsWith('bb9e-')) return resident === 'bb9e';
+  return true;
+}
+
+export function pickLittleActivity(previous: LittleActivity | null, random = Math.random, context: { sleeping?: boolean; fullyCharged?: boolean; hasBuddies?: boolean; hasDroidFriend?: boolean; hasKeepsakes?: boolean; hasGarden?: boolean; projectFinished?: boolean; resident?: 'bb8' | 'bb9e' } = {}): LittleActivity {
   const sleepy = ['dream-projecting', 'tiny-dreams', 'waking'];
   const eligible = littleActivities.filter(item => !['goodbye', 'welcome', 'surprise-welcome-home'].includes(item.id) && !item.id.startsWith('with-you-')
     // Idle behaviors have their own clock, weather, and calendar. They must not join the random pool.
     && !item.id.startsWith('idle-')
     && (context.sleeping === undefined || (context.sleeping ? sleepy.includes(item.id) : !sleepy.includes(item.id)))
     && (context.hasDroidFriend === true && context.sleeping !== true ? playdateActivities.includes(item.id) : !item.id.startsWith('playdate-'))
+    && activityFitsResident(item.id, context.resident)
     && !surpriseUnavailableReason(item.id, context)
     && (item.id !== 'memory-shelf' || context.hasKeepsakes === true)
     && (!['buddy-greeting','buddy-ritual'].includes(item.id) || context.hasBuddies === true)
