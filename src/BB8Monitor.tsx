@@ -31,7 +31,8 @@ import NurseryRoomEditor from './NurseryRoomEditor';
 import committedNurseryJson from './nurseryRoomLayout.json';
 import { RoomItem, RoomOffset, RoomStack } from './RoomPlacement';
 import { CRIB_NESTED_IDS, FIXED_LAYER_Z, NURSERY_LAYOUT_DRAFT_KEY, ROOM_ITEM_IDS, layoutItem, layoutsEqual, loadEditorState, mergeLayoutDrafts, openLayoutStorage, paintsBeforeCribQuilt, parseLayoutDraft, parseNurseryLayout, readRoomEditor, visibleNurseryLayout, withRoomEditorParam, writeLayoutDraft, type LayoutStamp, type NurseryLayout, type RoomItemId } from './nurseryRoomLayout';
-import { considerIdleBehavior, clockFromDate, holidayOutfitFor, idleDurationMs, idleMomentCopy, idleTune, readIdlePreview, seasonLook, weatherLookPhrase, type IdleBehaviorId, type IdleScheduleState } from './BB8IdleBehaviors';
+import { considerIdleBehavior, clockFromDate, holidayOutfitFor, idleMomentCopy, idleTune, readIdlePreview, seasonLook, weatherLookPhrase, type IdleBehaviorId, type IdleScheduleState } from './BB8IdleBehaviors';
+import { pastimeDurationMs } from './BB8PastimeDuration';
 
 import { advanceBattery, readBattery, saveBattery } from './BB8Battery';
 import StuffedAnimals, { PlushAnimal, readPlushShelf, refreshPlushShelf, type PlushFriend } from './BB8StuffedAnimals';
@@ -343,6 +344,8 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
   const activityRef = useRef<Activity>(battery.activity);
   const [routineReset, setRoutineReset] = useState(0);
   const [pastime, setPastime] = useState<LittleActivity | null>(null);
+  const pastimeRef = useRef<LittleActivity | null>(null);
+  pastimeRef.current = pastime;
   const lastPastime = useRef<LittleActivity | null>(null);
   const manualPastime = useRef(false);
   const wasFullyCharged = useRef(battery.level >= 100);
@@ -485,7 +488,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
     if (!danceMode && next.level >= 100 && !wasFullyCharged.current && activity === 'sleeping') {
       const celebration = littleActivities.find(item => item.id === 'charged')!;
       lastPastime.current = celebration;
-      setBabyMood(null); setHelloUntil(0); setActivity('up'); setPastime(celebration);
+      setBabyMood(null); setHelloUntil(0); setActivity('up'); pastimeRef.current = celebration; setPastime(celebration);
       manualPastime.current = true; setRoutineReset(value => value + 1);
       setLog(entries => [{ time: Date.now(), text: celebration.detail }, ...entries].slice(0, 12));
     }
@@ -493,6 +496,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
     if (next.level <= 15 && (danceMode || activity !== 'sleeping')) {
       setBabyMood(null);
       setHelloUntil(0);
+      pastimeRef.current = null;
       setPastime(null);
       setActivity('sleeping');
       if (danceMode) onDanceChange(false);
@@ -504,7 +508,10 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
     activityRef.current = activity;
     if (danceMode) return;
     const [minimum, maximum] = activityDurations[activity];
-    const timer = window.setTimeout(() => {
+    let timer = 0;
+    const finishRoutine = () => {
+      // A longer activity should finish before the routine clock moves on.
+      if (pastimeRef.current) { timer = window.setTimeout(finishRoutine, 1000); return; }
       if (activity === 'sleeping' && batteryRef.current.level < 35) {
         setRoutineReset(value => value + 1);
         return;
@@ -512,15 +519,18 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
       const weighted: Activity[] = ['sleeping', 'sleeping', 'sleeping', 'idle', 'idle', 'busy', 'up', 'up'];
       const next = weighted.filter(value => value !== activity);
       setBabyMood(null);
+      pastimeRef.current = null;
       setPastime(null);
       const nextRoutine = next[Math.floor(Math.random() * next.length)];
       if (nextRoutine === 'sleeping' && batteryRef.current.level > 20 && Math.random() < .35) {
         const story = littleActivities.find(item => item.id === 'negotiating')!;
         lastPastime.current = story; manualPastime.current = true;
+        pastimeRef.current = story;
         setActivity('busy'); setPastime(story); setRoutineReset(value => value + 1);
         setLog(entries => [{time: Date.now(), text: story.detail}, ...entries].slice(0, 12));
       } else setActivity(nextRoutine);
-    }, (minimum + Math.random() * (maximum - minimum)) * 1000);
+    };
+    timer = window.setTimeout(finishRoutine, (minimum + Math.random() * (maximum - minimum)) * 1000);
     return () => clearTimeout(timer);
   }, [activity, routineReset, danceMode]);
   function describeMoment(next: LittleActivity, requestedPartner?: HandshakePartner) {
@@ -543,9 +553,10 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
   useEffect(() => {
     if (danceMode) return;
     let timer: number;
-    const duration = (next: LittleActivity) => { const idleMs = idleDurationMs(next.id); return idleMs !== null ? idleMs : next.id === 'ambient-cozy' ? 45000 : ['ambient-observatory','playdate-watch-swap'].includes(next.id) ? 36000 : next.id.startsWith('ambient-') ? 32000 : next.id.startsWith('with-you-') ? 18000 : ['bedtime-ritual','playdate-talent','surprise-parade','surprise-window-visitor','surprise-bubble-heart','surprise-ship-launch','surprise-moon-bloom','surprise-precious-repair','surprise-night-garden'].includes(next.id) ? 30000 : ['playdate-nap','playdate-quiet','playdate-still'].includes(next.id) ? 60000 : ['goodbye','welcome'].includes(next.id) ? 9000 : next.id === 'waking' ? 14000 : next.id === 'camera' ? 18000 : ['dozing','negotiating','surprise-sleepy-thanks'].includes(next.id) ? 30000 : activity === 'sleeping' ? 14000 : 25000 + Math.random() * 10000; };
+    const duration = (next: LittleActivity) => pastimeDurationMs(next.id, activity === 'sleeping');
     const finish = (next: LittleActivity, epoch: number) => {
       if (epoch !== pastimeEpoch.current) return;
+      pastimeRef.current = null;
       const memory = completeWorld(next.id, !projectStepThisVisit.current && droidPresentRef.current);
       if (memory.projectAdvanced) projectStepThisVisit.current = true;
       if (memory.note) setLog(entries => [{time:Date.now(),text:memory.note!},...entries].slice(0,12));
@@ -585,7 +596,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
     };
     const run = (next: LittleActivity) => {
       const epoch = stampPastime(next.id);
-      lastPastime.current = next; setPastime(next);
+      lastPastime.current = next; pastimeRef.current = next; setPastime(next);
       if (next.id === 'playdate-nap') { manualPastime.current = true; setBabyMood(null); setHelloUntil(0); setActivity('sleeping'); setRoutineReset(value => value + 1); }
       const detail = describeMoment(next);
       setLog(entries => [{ time: Date.now(), text: detail }, ...entries].slice(0,12));
@@ -630,6 +641,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
     stampPastime(next.id);
     lastPastime.current = next;
     manualPastime.current = true;
+    pastimeRef.current = next;
     setPastime(next);
     addLog(describeMoment(next, partner));
   }
@@ -638,6 +650,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
     if (danceModeRef.current) return;
     stampPastime(null);
     manualPastime.current = false;
+    pastimeRef.current = null;
     setPastime(null);
     setBabyMood(null);
     setHelloUntil(0);
@@ -674,7 +687,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
     if (previousPlaydate.current === playdate.present) return;
     previousPlaydate.current = playdate.present;
     if (playdate.present) { projectStepThisVisit.current = false; choosePastime(littleActivities.find(item => item.id === 'secret-handshake')!); }
-    else { setPastime(null); setHandshakePartner(null); manualPastime.current = false; setRoutineReset(value => value + 1); }
+    else { pastimeRef.current = null; setPastime(null); setHandshakePartner(null); manualPastime.current = false; setRoutineReset(value => value + 1); }
   }, [playdate.present]);
   useEffect(() => {
     if (!leaving.length) return;
@@ -941,7 +954,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
   useEffect(() => {
     if (danceMode === previousDanceMode.current) return;
     previousDanceMode.current = danceMode;
-    setPastime(null); manualPastime.current = false; setBabyMood(null); setHelloUntil(0);
+    pastimeRef.current = null; setPastime(null); manualPastime.current = false; setBabyMood(null); setHelloUntil(0);
     setLog(entries => [{time:Date.now(),text:danceMode ? 'Dance mode is on. BB-8 and BB-9E sway along while you listen.' : 'The little dance is over. Back to the cozy nursery.'},...entries].slice(0,12));
   }, [danceMode]);
   useEffect(() => {

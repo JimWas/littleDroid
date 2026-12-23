@@ -206,6 +206,18 @@ export const littleActivities = [
   { id: 'bb9e-stack', label: 'Neat stack', title: 'Three blocks, perfectly even', detail: 'BB-9E stacks three blocks until they are perfectly even. Then he straightens the top one. Then he straightens it once more.' },
   { id: 'bb9e-hello', label: 'Shy hello', title: 'Just far enough to be seen', detail: 'BB-9E peeks, hides, and peeks again. Then he rolls out just far enough to be seen, and offers a very small hello.' },
   { id: 'rocket-launch', label: 'Watching rockets launch from the window', title: 'Three, two, one… liftoff!', detail: 'Pressing right up against the nursery window as a tiny bright rocket arcs into the starry sky, followed by excited cheering beeps.' },
+  { id: 'playdate-tent', label: 'Blanket tent', title: 'A cozy roof, then a soft collapse', detail: 'BB-9E holds the blanket up. BB-8 rolls in, the tent folds around them, and they try again.' },
+  { id: 'playdate-cookie', label: 'One cookie', title: 'Half for you. Half for me.', detail: 'BB-9E breaks a pretend cookie in half. BB-8 tries to give his half back, then keeps it after all.' },
+  { id: 'playdate-echo', label: 'Echo beeps', title: 'Who beeped that beep?', detail: 'BB-8 beeps. BB-9E answers one beat later. BB-8 looks around for the new friend.' },
+  { id: 'playdate-picture', label: 'Picture vote', title: 'The page with the star', detail: 'They cannot agree on the page. They settle on the one with the star.' },
+  { id: 'playdate-map', label: 'Map with a heart', title: 'A careful path, and one big heart', detail: 'BB-9E draws a careful path to teddy. BB-8 adds a giant heart in the middle.' },
+  { id: 'playdate-pillow', label: 'Pillow check', title: 'Perfect. Almost square.', detail: 'BB-9E squares the pillow. BB-8 declares the fort perfect while one corner is still sideways.' },
+  { id: 'bb8-name', label: 'Backwards name', title: 'His signature 8', detail: 'BB-8 writes his name. The 8 comes out backwards, and he decides that is his signature.' },
+  { id: 'bb8-yarn', label: 'Yarn trail', title: 'A very successful tangle', detail: 'BB-8 follows a ball of yarn, gets gently tangled, and looks pleased with the adventure.' },
+  { id: 'bb8-shades', label: 'Indoor sunglasses', title: 'Still wearing them', detail: 'BB-8 puts on sunglasses, cannot see the mobile, and keeps them on anyway.' },
+  { id: 'bb9e-labels', label: 'Shelf labels', title: 'Each toy, in its place', detail: 'BB-9E lines up three toys, labels each one, and straightens the last label twice.' },
+  { id: 'bb9e-crumb', label: 'Saved crumb', title: 'For later', detail: 'BB-9E sets one cookie crumb aside, checks that it is still there, and leaves it for later.' },
+  { id: 'bb9e-notes', label: 'Window notes', title: 'One star, carefully noted', detail: 'BB-9E watches one star, gives a small nod, and files the sighting away as important.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 
