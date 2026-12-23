@@ -43,6 +43,51 @@ export function DroidSoloMomentProps({ id, resident }: { id: string; resident: D
     </g>
     <g className="bb9e-hello-word"><rect x="548" y="236" width="70" height="28" rx="12" fill="#3d5248"/><text x="583" y="255" textAnchor="middle" fill="#f6ebc8" fontSize="14">hello</text></g>
   </g>;
+  if (id === 'bb8-name') return <g transform={shift} aria-label="A name tag with a backwards 8">
+    <g className="bb8-name-card" transform="translate(604 368)">
+      <rect x="-36" y="-28" width="78" height="52" rx="8" fill="#f7edd4" stroke="#c4b48a" strokeWidth="3"/>
+      <text x="-4" y="8" textAnchor="middle" fill="#3d5248" fontSize="22">BB-</text>
+      <g className="bb8-name-eight" transform="translate(26 2)">
+        <circle cx="0" cy="-8" r="5" fill="none" stroke="#3d5248" strokeWidth="2.5"/>
+        <circle cx="0" cy="7" r="8" fill="none" stroke="#3d5248" strokeWidth="2.5"/>
+      </g>
+    </g>
+  </g>;
+  if (id === 'bb8-yarn') return <g transform={shift} aria-label="A yarn ball and a gentle tangle">
+    <circle cx="378" cy="412" r="26" fill="#e0a878" stroke="#f6ebc8" strokeWidth="3"/>
+    <path d="M366 404q12-10 24 2" fill="none" stroke="#f6ebc8" strokeWidth="2"/>
+    <path className="bb8-yarn-trail" d="M402 408q48-28 86 6 22 20-8 36-46 22-18-16" fill="none" stroke="#f0c56e" strokeWidth="6"/>
+    <path className="bb8-yarn-loop" d="M430 368q42 10 28 52" fill="none" stroke="#f6dfa0" strokeWidth="5"/>
+  </g>;
+  if (id === 'bb8-shades') return <g transform={shift} aria-label="Sunglasses worn indoors">
+    <g className="bb8-shades-wear" transform="translate(478 248)">
+      <rect x="-34" y="-12" width="28" height="22" rx="8" fill="#2f433b" stroke="#f0d9a0" strokeWidth="3"/>
+      <rect x="6" y="-12" width="28" height="22" rx="8" fill="#2f433b" stroke="#f0d9a0" strokeWidth="3"/>
+      <path d="M-6 -2h12" stroke="#f0d9a0" strokeWidth="3"/>
+    </g>
+  </g>;
+  if (id === 'bb9e-labels') return <g transform={shift} aria-label="Three labeled toys, the last label straightened twice">
+    {[0,1,2].map(i => <g key={i} transform={`translate(${372 + i * 36} 0)`}>
+      <rect x="-14" y="392" width="28" height="24" rx="6" fill={['#8fb39a','#e0a878','#8eb8c4'][i]} stroke="#f6ebc8" strokeWidth="2"/>
+      <g className={i === 2 ? 'bb9e-label-last' : undefined}>
+        <rect x="-16" y="368" width="32" height="16" rx="4" fill="#f7edd4" stroke="#c4b48a" strokeWidth="2"/>
+      </g>
+    </g>)}
+  </g>;
+  if (id === 'bb9e-crumb') return <g transform={shift} aria-label="One cookie crumb saved for later">
+    <ellipse cx="392" cy="428" rx="34" ry="9" fill="#5f6a62" opacity=".3"/>
+    <ellipse cx="392" cy="416" rx="32" ry="12" fill="#efe4c4" stroke="#c4b48a" strokeWidth="3"/>
+    <circle className="bb9e-crumb-check" cx="392" cy="406" r="8" fill="#c48462" stroke="#f6ebc8" strokeWidth="2"/>
+    <g className="bb9e-crumb-later"><rect x="418" y="352" width="62" height="26" rx="10" fill="#3d5248"/><text x="449" y="370" textAnchor="middle" fill="#f6ebc8" fontSize="14">later</text></g>
+  </g>;
+  if (id === 'bb9e-notes') return <g transform={shift} aria-label="A notebook note about one star">
+    <circle className="bb9e-notes-star" cx="548" cy="132" r="11" fill="#f6e7b0" stroke="#fff6d8" strokeWidth="3"/>
+    <g transform="translate(392 392)">
+      <rect x="-32" y="-26" width="64" height="50" rx="5" fill="#f7edd4" stroke="#c4b48a" strokeWidth="3"/>
+      <path d="M-18 -10h36M-18 2h28M-18 14h20" stroke="#8d7a55" strokeWidth="2"/>
+      <path className="bb9e-notes-mark" d="M8 10l7 7 14-16" fill="none" stroke="#5d6d64" strokeWidth="3"/>
+    </g>
+  </g>;
   return null;
 }
 
@@ -102,6 +147,35 @@ export function DroidSharedMomentProps({ id }: { id: string }) {
       <circle cx="0" cy="374" r="10" fill={['#ebc29c','#c9d8c2','#e0ccdc','#f6dfa0'][i]} stroke="#f6ebc8" strokeWidth="2"/>
       <circle cx="-3.5" cy="372" r="1.5" fill="#4d5c54"/><circle cx="3.5" cy="372" r="1.5" fill="#4d5c54"/>
     </g></g>)}
+  </g>;
+  if (id === 'playdate-tent') return <g aria-label="A blanket tent that folds and gets raised again">
+    <path className="bb8-tent-roof" d="M400 408 480 292 560 408" fill="#8eae9a" stroke="#e4edd4" strokeWidth="4"/>
+    <path d="M424 408h112" stroke="#f6ebc8" strokeWidth="4"/>
+  </g>;
+  if (id === 'playdate-cookie') return <g aria-label="One cookie broken in half, then kept">
+    <g className="bb8-cookie-left"><circle cx="456" cy="392" r="22" fill="#d7a06d" stroke="#f6ebc8" strokeWidth="3"/><circle cx="450" cy="386" r="3" fill="#8d5a3e"/><circle cx="462" cy="398" r="2.5" fill="#8d5a3e"/></g>
+    <g className="bb8-cookie-right"><circle cx="508" cy="392" r="22" fill="#d7a06d" stroke="#f6ebc8" strokeWidth="3"/><circle cx="502" cy="386" r="3" fill="#8d5a3e"/><circle cx="514" cy="398" r="2.5" fill="#8d5a3e"/></g>
+    <Bubble className="bb8-cookie-keep" x={480} y={338} text="keep"/>
+  </g>;
+  if (id === 'playdate-echo') return <g aria-label="A beep, then a quieter answer">
+    <Bubble className="bb8-echo-first" x={392} y={268} text="beep"/>
+    <Bubble className="bb8-echo-reply" x={548} y={248} text="beep"/>
+  </g>;
+  if (id === 'playdate-picture') return <g aria-label="An open book that settles on the star page">
+    <path d="M424 352q56-18 112 0v58q-56-16-112 0z" fill="#f7edd4" stroke="#c4b48a" strokeWidth="3"/>
+    <path d="M480 354v54" stroke="#c4b48a" strokeWidth="2"/>
+    <path className="bb8-picture-star" d="M512 368l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#e0a23a" stroke="#fff4d2" strokeWidth="2"/>
+  </g>;
+  if (id === 'playdate-map') return <g aria-label="A careful path with a heart in the middle">
+    <rect x="430" y="348" width="100" height="72" rx="6" fill="#f7edd4" stroke="#c4b48a" strokeWidth="3"/>
+    <path d="M444 404q18-28 28-8 12 22 36-18" fill="none" stroke="#7d8d78" strokeWidth="3"/>
+    <path className="bb8-map-heart" d="M480 376q-16-14-10-22 8-6 10 6 2-12 10-6 6 8-10 22" fill="#d06b62" stroke="#f6ebc8" strokeWidth="2"/>
+  </g>;
+  if (id === 'playdate-pillow') return <g aria-label="A pillow with one sideways corner">
+    <g className="bb8-pillow-square">
+      <rect x="438" y="372" width="84" height="48" rx="14" fill="#d2bdd0" stroke="#f6ebc8" strokeWidth="3"/>
+    </g>
+    <Bubble className="bb8-pillow-perfect" x={480} y={338} text="perfect"/>
   </g>;
   return null;
 }

@@ -45,7 +45,46 @@
 .bb8-droid.bb8-doing-bb8-antenna{transform-box:view-box;transform-origin:478px 340px;animation:bb8-moment-turn 10s ease-in-out infinite}
 .bb8-droid.bb8-doing-bb8-bow{transform-box:view-box;transform-origin:478px 420px;animation:bb8-moment-bow 7s ease-in-out infinite}
 .bb8-droid.bb8-doing-bb9e-hello{animation:bb9e-moment-hello 9s ease-in-out infinite}
+.bb8-name-card{animation:bb8-name-card 8s ease-in-out infinite}
+@keyframes bb8-name-card{0%,100%{transform:translate(604px,368px) rotate(-4deg)}50%{transform:translate(604px,360px) rotate(3deg)}}
+.bb8-name-eight{transform-box:fill-box;transform-origin:center}
+.bb8-yarn-trail{animation:bb8-yarn-trail 9s ease-in-out infinite}
+@keyframes bb8-yarn-trail{0%,100%{stroke-dasharray:8 10;stroke-dashoffset:0}50%{stroke-dashoffset:18}}
+.bb8-yarn-loop{animation:bb8-yarn-loop 9s ease-in-out infinite}
+@keyframes bb8-yarn-loop{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,6px)}}
+.bb8-shades-wear{animation:bb8-shades-wear 8s ease-in-out infinite}
+@keyframes bb8-shades-wear{0%,100%{transform:translate(478px,248px) rotate(-4deg)}50%{transform:translate(478px,244px) rotate(3deg)}}
+.bb9e-label-last{transform-box:fill-box;transform-origin:center;animation:bb9e-label-last 8s ease-in-out infinite}
+@keyframes bb9e-label-last{0%,28%,100%{transform:rotate(0)}42%{transform:rotate(8deg)}58%{transform:rotate(0)}74%{transform:rotate(6deg)}90%{transform:rotate(0)}}
+.bb9e-crumb-check{animation:bb9e-crumb-check 8s ease-in-out infinite}
+@keyframes bb9e-crumb-check{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}70%{transform:translateY(0)}}
+.bb9e-crumb-later{animation:bb9e-crumb-later 8s ease-in-out infinite}
+@keyframes bb9e-crumb-later{0%,55%,100%{opacity:0}68%,90%{opacity:1}}
+.bb9e-notes-star{animation:bb9e-notes-star 4s ease-in-out infinite}
+@keyframes bb9e-notes-star{0%,100%{opacity:.55}50%{opacity:1}}
+.bb9e-notes-mark{animation:bb9e-notes-mark 8s ease-in-out infinite}
+@keyframes bb9e-notes-mark{0%,48%,100%{opacity:0}62%,90%{opacity:1}}
+.bb8-tent-roof{transform-box:fill-box;transform-origin:center bottom;animation:bb8-tent-roof 9s ease-in-out infinite}
+@keyframes bb8-tent-roof{0%,100%{transform:scaleY(1)}36%{transform:scaleY(.28)}58%,82%{transform:scaleY(1)}}
+.bb8-cookie-left{animation:bb8-cookie-left 8s ease-in-out infinite}
+@keyframes bb8-cookie-left{0%,100%{transform:translate(0,0)}28%{transform:translate(18px,-8px)}52%{transform:translate(0,0)}}
+.bb8-cookie-right{animation:bb8-cookie-right 8s ease-in-out infinite}
+@keyframes bb8-cookie-right{0%,100%{transform:translate(0,0)}28%{transform:translate(-18px,-8px)}52%{transform:translate(0,0)}}
+.bb8-cookie-keep{animation:bb8-cookie-keep 8s ease-in-out infinite}
+@keyframes bb8-cookie-keep{0%,48%,100%{opacity:0}62%,88%{opacity:1}}
+.bb8-echo-first{animation:bb8-echo-first 7s ease-in-out infinite}
+@keyframes bb8-echo-first{0%,18%,100%{opacity:1}36%,82%{opacity:.2}}
+.bb8-echo-reply{animation:bb8-echo-reply 7s ease-in-out infinite}
+@keyframes bb8-echo-reply{0%,28%{opacity:.55}46%,100%{opacity:1}}
+.bb8-picture-star{animation:bb8-picture-star 8s ease-in-out infinite}
+@keyframes bb8-picture-star{0%,40%,100%{opacity:.7}56%,88%{opacity:1}}
+.bb8-map-heart{animation:bb8-map-heart 8s ease-in-out infinite}
+@keyframes bb8-map-heart{0%,36%{opacity:.35}52%,100%{opacity:1}}
+.bb8-pillow-square{transform-box:fill-box;transform-origin:center;animation:bb8-pillow-square 8s ease-in-out infinite}
+@keyframes bb8-pillow-square{0%,100%{transform:rotate(-8deg)}40%,70%{transform:rotate(0)}86%{transform:rotate(-5deg)}}
+.bb8-pillow-perfect{animation:bb8-pillow-perfect 8s ease-in-out infinite}
+@keyframes bb8-pillow-perfect{0%,50%,100%{opacity:0}64%,90%{opacity:1}}
 @keyframes bb8-moment-turn{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
 @keyframes bb8-moment-bow{0%,100%{transform:rotate(0)}32%{transform:rotate(14deg)}52%{transform:rotate(2deg)}74%{transform:rotate(10deg)}}
 @keyframes bb9e-moment-hello{0%,16%{transform:translateX(-28px)}34%,48%{transform:translateX(0)}62%{transform:translateX(-36px)}82%,100%{transform:translateX(-6px)}}
-@media(prefers-reduced-motion:reduce){.bb8-scene .bb8-play-props *,.bb8-scene .bb8-shared-playdate *,.bb8-scene .bb8-droid.bb8-doing-bb8-antenna,.bb8-scene .bb8-droid.bb8-doing-bb8-bow,.bb8-scene .bb8-droid.bb8-doing-bb9e-hello{animation:none!important}.bb8-lineup-extra,.bb8-rock-again,.bb8-bow-retry,.bb9e-watch-nod,.bb9e-hello-word,.bb8-still-proud,.bb8-race-again{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bb8-scene .bb8-play-props *,.bb8-scene .bb8-shared-playdate *,.bb8-scene .bb8-droid.bb8-doing-bb8-antenna,.bb8-scene .bb8-droid.bb8-doing-bb8-bow,.bb8-scene .bb8-droid.bb8-doing-bb9e-hello{animation:none!important}.bb8-lineup-extra,.bb8-rock-again,.bb8-bow-retry,.bb9e-watch-nod,.bb9e-hello-word,.bb8-still-proud,.bb8-race-again,.bb9e-crumb-later,.bb9e-notes-mark,.bb8-cookie-keep,.bb8-pillow-perfect,.bb8-map-heart,.bb8-picture-star{opacity:1}}
