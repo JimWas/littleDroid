@@ -146,6 +146,72 @@ export function DroidSoloMomentProps({ id, resident }: { id: string; resident: D
     <circle className="bb9e-smudge-clear" cx="548" cy="148" r="6" fill="#fff6d8"/>
     <g className="bb9e-smudge-nod"><rect x="500" y="228" width="64" height="28" rx="12" fill="#3d5248"/><text x="532" y="247" textAnchor="middle" fill="#f6ebc8" fontSize="14">clear</text></g>
   </g>;
+  if (id === 'one-crayon') return <g transform={shift} aria-label="One crayon drawing the same moon, then a star">
+    <g className="bb8-crayon-page" transform="translate(348 368)">
+      <rect x="-48" y="-40" width="96" height="80" rx="6" fill="#f7edd4" stroke="#c4b48a" strokeWidth="3"/>
+      <path d="M-16 -6a18 18 0 1 0 10 28 14 14 0 1 1 -10 -28" fill="#f0d48a" stroke="#b8893e" strokeWidth="2.5"/>
+      <path className="bb8-crayon-star" d="M22 6l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#f0c56e" stroke="#a87432" strokeWidth="2"/>
+    </g>
+    <g className="bb8-crayon-stick" transform="translate(418 408)">
+      <rect x="-7" y="-34" width="14" height="44" rx="4" fill="#d98972" stroke="#f6ebc8" strokeWidth="2"/>
+      <path d="M-7 -34l7 -12 7 12" fill="#f7edd4" stroke="#c4b48a" strokeWidth="2"/>
+    </g>
+  </g>;
+  if (id === 'runaway-bubble') return <g transform={shift} aria-label="A bubble that drifts off and gets caught">
+    <g className="bb8-bubble-drift">
+      <circle cx="352" cy="248" r="24" fill="#c5e7ef" stroke="#f7fbff" strokeWidth="4"/>
+      <circle cx="342" cy="238" r="6" fill="#ffffff"/>
+    </g>
+    <g className="bb8-bubble-caught"><rect x="318" y="292" width="72" height="26" rx="10" fill="#3d5248"/><text x="354" y="310" textAnchor="middle" fill="#f6ebc8" fontSize="14">caught</text></g>
+  </g>;
+  if (id === 'passing-teddy') return <g transform={shift} aria-label="Teddy taking one turn, then another">
+    <g className="bb8-teddy-pass" transform="translate(348 404)">
+      <circle cx="-16" cy="-28" r="9" fill="#c49258" stroke="#f6ebc8" strokeWidth="2"/>
+      <circle cx="16" cy="-28" r="9" fill="#c49258" stroke="#f6ebc8" strokeWidth="2"/>
+      <circle cy="-16" r="20" fill="#d7b57d" stroke="#f6ebc8" strokeWidth="3"/>
+      <ellipse cy="16" rx="24" ry="20" fill="#c9a56e" stroke="#f6ebc8" strokeWidth="3"/>
+      <circle cx="-7" cy="-18" r="2.5" fill="#3d5248"/>
+      <circle cx="7" cy="-18" r="2.5" fill="#3d5248"/>
+      <ellipse cy="-10" rx="5" ry="3.5" fill="#8a6238"/>
+    </g>
+    <g className="bb8-teddy-turn"><rect x="300" y="328" width="78" height="26" rx="10" fill="#3d5248"/><text x="339" y="346" textAnchor="middle" fill="#f6ebc8" fontSize="14">your turn</text></g>
+  </g>;
+  if (id === 'matching-mittens') return <g transform={shift} aria-label="Two mittens set side by side">
+    <g className="bb8-mitten-left" transform="translate(332 404)">
+      <path d="M-18 18q-8-30 10-38 20-8 28 12 6 14-2 28z" fill="#d98972" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M16 8q20 4 14 20-12 8-20-2" fill="#d98972" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M-12 16h28" stroke="#f6ebc8" strokeWidth="3"/>
+    </g>
+    <g className="bb8-mitten-right" transform="translate(392 404)">
+      <path d="M18 18q8-30-10-38-20-8-28 12-6 14 2 28z" fill="#e0a878" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M-16 8q-20 4-14 20 12 8 20-2" fill="#e0a878" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M-16 16h28" stroke="#f6ebc8" strokeWidth="3"/>
+    </g>
+    <g className="bb8-mitten-pair"><rect x="318" y="328" width="62" height="26" rx="10" fill="#3d5248"/><text x="349" y="346" textAnchor="middle" fill="#f6ebc8" fontSize="14">a pair</text></g>
+  </g>;
+  if (id === 'two-note-lullaby') return <g transform={shift} aria-label="Two notes, then a quieter lullaby">
+    <g className="bb8-note-first" transform="translate(338 250)">
+      <rect x="-28" y="-16" width="56" height="32" rx="14" fill="#f6edd4" stroke="#c4b48a" strokeWidth="2"/>
+      <text y="5" textAnchor="middle" fill="#3d5248" fontSize="16">beep</text>
+    </g>
+    <g className="bb8-note-second" transform="translate(392 214)">
+      <rect x="-28" y="-16" width="56" height="32" rx="14" fill="#f6edd4" stroke="#c4b48a" strokeWidth="2"/>
+      <text y="5" textAnchor="middle" fill="#3d5248" fontSize="16">boop</text>
+    </g>
+    <g className="bb8-note-quiet" transform="translate(356 286)">
+      <rect x="-28" y="-14" width="56" height="28" rx="12" fill="#f6edd4" stroke="#c4b48a" strokeWidth="2"/>
+      <text y="5" textAnchor="middle" fill="#3d5248" fontSize="14">shh</text>
+    </g>
+  </g>;
+  if (id === 'crooked-boat') return <g transform={shift} aria-label="A paper boat that sails too fast and floats again">
+    <ellipse cx="356" cy="432" rx="62" ry="9" fill="#8eb8c4" opacity=".55"/>
+    <g className="bb8-boat-sail" transform="translate(356 404)">
+      <path d="M-36 10 L0 -28 L36 10 Z" fill="#f7edd4" stroke="#8d7a55" strokeWidth="3"/>
+      <path className="bb8-boat-corner" d="M0 -28 L14 -8 L0 10" fill="#efe0b8" stroke="#8d7a55" strokeWidth="2"/>
+      <path d="M-42 10h84l-10 14h-64z" fill="#e0c48a" stroke="#8d7a55" strokeWidth="2"/>
+    </g>
+    <g className="bb8-boat-fixed"><rect x="304" y="328" width="70" height="26" rx="10" fill="#3d5248"/><text x="339" y="346" textAnchor="middle" fill="#f6ebc8" fontSize="14">afloat</text></g>
+  </g>;
   if (id === 'bb9e-crayons') return <g transform={shift} aria-label="Crayons lined up from shortest to longest">
     {[0,1,2,3].map(i => <g key={i} className={i === 3 ? 'bb9e-crayon-last' : undefined} transform={`translate(${332 + i * 26} 0)`}>
       <rect x="-8" y={422 - (24 + i * 10)} width="16" height={24 + i * 10} rx="3" fill={['#d98972','#e0a878','#8eb8c4','#8fb39a'][i]} stroke="#f6ebc8" strokeWidth="2"/>

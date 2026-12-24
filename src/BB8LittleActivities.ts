@@ -230,6 +230,12 @@ export const littleActivities = [
   { id: 'playdate-string', label: 'String to a star', title: 'A tangle, then a paper star', detail: 'A string leads under the quilt. BB-8 tugs and tangles it. BB-9E follows it carefully, and they find a paper star.' },
   { id: 'playdate-flashlight', label: 'One flashlight', title: 'Everywhere, then the storybook', detail: 'BB-8 shines the flashlight everywhere. BB-9E aims it at the storybook. They trade the light, and both get a turn.' },
   { id: 'playdate-socks', label: 'A pair of socks', title: 'One sock each', detail: 'Each droid finds one sock. Together they make a pair. BB-8 tries to wear both, then gives one back.' },
+  { id: 'one-crayon', label: 'One crayon', title: 'The same moon, then a star', detail: 'He takes one crayon and draws a moon. Then he takes another turn on the same moon, and signs the page with a star.' },
+  { id: 'runaway-bubble', label: 'The runaway bubble', title: 'Chase, wait, then catch', detail: 'A bubble drifts off. He chases it, waits until it slows, and catches it before it reaches the window.' },
+  { id: 'passing-teddy', label: 'Passing teddy', title: 'A turn, then another turn', detail: 'Teddy sits with him for a little while. Then he passes teddy along and waits, until both turns are done.' },
+  { id: 'matching-mittens', label: 'Matching mittens', title: 'Side by side at last', detail: 'He finds one mitten, then the other. The pair only looks right when the mittens stand side by side.' },
+  { id: 'two-note-lullaby', label: 'A two-note lullaby', title: 'One note, then a quieter one', detail: 'He beeps the first note and answers with the second. Then he hums the little lullaby once more, quieter.' },
+  { id: 'crooked-boat', label: 'The crooked paper boat', title: 'Too fast, then floating again', detail: 'He sails the paper boat too fast, and one corner folds. He folds it back, and the little boat floats again.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 

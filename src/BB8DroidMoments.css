@@ -146,7 +146,39 @@
 @keyframes bb8-sock-right{0%,100%{transform:translate(542px,396px)}36%{transform:translate(502px,388px)}58%,78%{transform:translate(542px,396px)}90%{transform:translate(478px,390px)}}
 .bb8-sock-pair{animation:bb8-sock-pair 8s ease-in-out infinite}
 @keyframes bb8-sock-pair{0%,52%,100%{opacity:0}66%,90%{opacity:1}}
+.bb8-crayon-page{animation:bb8-crayon-page 8s ease-in-out infinite}
+@keyframes bb8-crayon-page{0%,100%{transform:translate(348px,368px)}50%{transform:translate(348px,362px)}}
+.bb8-crayon-stick{animation:bb8-crayon-stick 8s ease-in-out infinite}
+@keyframes bb8-crayon-stick{0%,100%{transform:translate(418px,408px) rotate(-18deg)}40%{transform:translate(392px,392px) rotate(8deg)}70%{transform:translate(376px,384px) rotate(-6deg)}}
+.bb8-crayon-star{animation:bb8-crayon-star 8s ease-in-out infinite}
+@keyframes bb8-crayon-star{0%,20%{opacity:.35}40%,90%{opacity:1}}
+.bb8-bubble-drift{animation:bb8-bubble-drift 9s ease-in-out infinite}
+@keyframes bb8-bubble-drift{0%,100%{transform:translate(0,0)}35%{transform:translate(54px,-42px)}62%{transform:translate(22px,-10px)}80%{transform:translate(0,12px)}}
+.bb8-bubble-caught{animation:bb8-bubble-caught 9s ease-in-out infinite}
+@keyframes bb8-bubble-caught{0%,68%,100%{opacity:0}80%,94%{opacity:1}}
+.bb8-teddy-pass{animation:bb8-teddy-pass 8s ease-in-out infinite}
+@keyframes bb8-teddy-pass{0%,100%{transform:translate(348px,404px)}40%{transform:translate(404px,396px)}70%{transform:translate(348px,404px)}}
+.bb8-teddy-turn{animation:bb8-teddy-turn 8s ease-in-out infinite}
+@keyframes bb8-teddy-turn{0%,48%,100%{opacity:0}62%,90%{opacity:1}}
+.bb8-mitten-left{animation:bb8-mitten-left 8s ease-in-out infinite}
+@keyframes bb8-mitten-left{0%,100%{transform:translate(312px,404px)}40%,70%{transform:translate(332px,404px)}}
+.bb8-mitten-right{animation:bb8-mitten-right 8s ease-in-out infinite}
+@keyframes bb8-mitten-right{0%,100%{transform:translate(424px,404px)}40%,70%{transform:translate(392px,404px)}}
+.bb8-mitten-pair{animation:bb8-mitten-pair 8s ease-in-out infinite}
+@keyframes bb8-mitten-pair{0%,52%,100%{opacity:0}66%,90%{opacity:1}}
+.bb8-note-first{animation:bb8-note-first 8s ease-in-out infinite}
+@keyframes bb8-note-first{0%,20%{opacity:1}36%,100%{opacity:.25}}
+.bb8-note-second{animation:bb8-note-second 8s ease-in-out infinite}
+@keyframes bb8-note-second{0%,28%{opacity:.2}44%,62%{opacity:1}78%,100%{opacity:.35}}
+.bb8-note-quiet{animation:bb8-note-quiet 8s ease-in-out infinite}
+@keyframes bb8-note-quiet{0%,62%,100%{opacity:0}74%,92%{opacity:1}}
+.bb8-boat-sail{animation:bb8-boat-sail 9s ease-in-out infinite}
+@keyframes bb8-boat-sail{0%,100%{transform:translate(356px,404px) rotate(-4deg)}32%{transform:translate(396px,400px) rotate(10deg)}58%{transform:translate(356px,404px) rotate(-8deg)}78%{transform:translate(356px,404px) rotate(0deg)}}
+.bb8-boat-corner{transform-box:fill-box;transform-origin:left center;animation:bb8-boat-corner 9s ease-in-out infinite}
+@keyframes bb8-boat-corner{0%,24%{transform:rotate(0)}40%,58%{transform:rotate(28deg)}74%,100%{transform:rotate(0)}}
+.bb8-boat-fixed{animation:bb8-boat-fixed 9s ease-in-out infinite}
+@keyframes bb8-boat-fixed{0%,66%,100%{opacity:0}78%,94%{opacity:1}}
 @keyframes bb8-moment-turn{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
 @keyframes bb8-moment-bow{0%,100%{transform:rotate(0)}32%{transform:rotate(14deg)}52%{transform:rotate(2deg)}74%{transform:rotate(10deg)}}
 @keyframes bb9e-moment-hello{0%,16%{transform:translateX(-28px)}34%,48%{transform:translateX(0)}62%{transform:translateX(-36px)}82%,100%{transform:translateX(-6px)}}
-@media(prefers-reduced-motion:reduce){.bb8-scene .bb8-play-props *,.bb8-scene .bb8-shared-playdate *,.bb8-scene .bb8-droid.bb8-doing-bb8-antenna,.bb8-scene .bb8-droid.bb8-doing-bb8-bow,.bb8-scene .bb8-droid.bb8-doing-bb9e-hello{animation:none!important}.bb8-lineup-extra,.bb8-rock-again,.bb8-bow-retry,.bb9e-watch-nod,.bb9e-hello-word,.bb8-still-proud,.bb8-race-again,.bb9e-crumb-later,.bb9e-notes-mark,.bb8-cookie-keep,.bb8-pillow-perfect,.bb8-map-heart,.bb8-picture-star,.bb8-ball-look,.bb8-camera-again,.bb8-planet-name,.bb8-planet-ring,.bb9e-button-done,.bb9e-bookmark-again,.bb9e-smudge-clear,.bb9e-smudge-nod,.bb8-oil-back,.bb8-string-star,.bb8-string-found,.bb8-flash-turn,.bb8-sock-pair{opacity:1}.bb8-camera-soft,.bb8-camera-loud,.bb9e-smudge-spot,.bb8-button-found{opacity:0}}
+@media(prefers-reduced-motion:reduce){.bb8-scene .bb8-play-props *,.bb8-scene .bb8-shared-playdate *,.bb8-scene .bb8-droid.bb8-doing-bb8-antenna,.bb8-scene .bb8-droid.bb8-doing-bb8-bow,.bb8-scene .bb8-droid.bb8-doing-bb9e-hello{animation:none!important}.bb8-lineup-extra,.bb8-rock-again,.bb8-bow-retry,.bb9e-watch-nod,.bb9e-hello-word,.bb8-still-proud,.bb8-race-again,.bb9e-crumb-later,.bb9e-notes-mark,.bb8-cookie-keep,.bb8-pillow-perfect,.bb8-map-heart,.bb8-picture-star,.bb8-ball-look,.bb8-camera-again,.bb8-planet-name,.bb8-planet-ring,.bb9e-button-done,.bb9e-bookmark-again,.bb9e-smudge-clear,.bb9e-smudge-nod,.bb8-oil-back,.bb8-string-star,.bb8-string-found,.bb8-flash-turn,.bb8-sock-pair,.bb8-crayon-star,.bb8-bubble-caught,.bb8-teddy-turn,.bb8-mitten-pair,.bb8-note-quiet,.bb8-boat-fixed{opacity:1}.bb8-camera-soft,.bb8-camera-loud,.bb9e-smudge-spot,.bb8-button-found,.bb8-note-first,.bb8-note-second{opacity:0}}
