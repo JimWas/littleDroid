@@ -69,3 +69,19 @@ test('new shared moments stay on playdates, and solo moments stay with the right
  for(const id of bb8Ids) { assert.ok(solo.has(id),`${id} belongs to BB-8`); assert.ok(!nine.has(id)); assert.ok(!shared.has(id)); }
  for(const id of bb9eIds) { assert.ok(nine.has(id),`${id} belongs to BB-9E`); assert.ok(!solo.has(id)); assert.ok(!shared.has(id)); }
 });
+
+test('the new moon, bubble, teddy, mitten, lullaby, and boat moments are ordinary activities',()=>{
+ const rng=random(419),solo=new Set(),nine=new Set(),shared=new Set();
+ const ids=['one-crayon','runaway-bubble','passing-teddy','matching-mittens','two-note-lullaby','crooked-boat'];
+ for(let i=0;i<20000;i++) {
+  solo.add(pickLittleActivity(null,rng,{...awake,resident:'bb8'}).id);
+  nine.add(pickLittleActivity(null,rng,{...awake,resident:'bb9e'}).id);
+  shared.add(pickLittleActivity(null,rng,{...awake,hasDroidFriend:true,resident:'bb8'}).id);
+ }
+ for(const id of ids) {
+  assert.ok(littleActivities.some(item=>item.id===id && !item.id.startsWith('playdate-')),`${id} is an ordinary activity`);
+  assert.ok(solo.has(id),`${id} can happen for BB-8`);
+  assert.ok(nine.has(id),`${id} can happen for BB-9E`);
+  assert.ok(!shared.has(id),`${id} stays off the playdate list`);
+ }
+});
