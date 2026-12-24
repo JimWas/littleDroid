@@ -21,6 +21,27 @@ export function SpaceBuddyArt({id,sleeping=false}:{id:NewBuddyId;sleeping?:boole
   {id==='huygens'&&<><g className={`space-huygens-chute ${sleeping?'is-folded':''}`}><path d="M36 48a64 40 0 0 1 128 0q-16-12-32 0-16-12-32 0-16-12-32 0-16-12-32 0Z" fill="#d1b7ad" stroke="#e9dbc2" strokeWidth="2"/><path d="M36 48 80 111m84-63-44 63M68 48l22 63m42-63-22 63" stroke="#d8d8bd" strokeWidth="1.5" fill="none"/></g><ellipse cx="100" cy="148" rx="59" ry="15" fill="#c0b9a3" stroke="#e4d8b5" strokeWidth="3"/><path d="M43 144q8-47 57-47t57 47Z" fill="#d1ac83" stroke="#e9dbb7" strokeWidth="3"/><ellipse cx="100" cy="144" rx="57" ry="13" fill="#b59d7d"/><path d="M100 98V78m-5 0h10" stroke="#cad0b6" strokeWidth="3"/><Eyes y={124} small sleeping={sleeping}/></>}
   {id==='vikram'&&<><Legs four/><path d="M64 55h72l10 55-46 17-45-17Z" fill="#d1b580" stroke="#e7d8b4" strokeWidth="3"/><Panel x={100} y={56} w={72} h={19}/><path d="M77 49V27m0 4-19-8" stroke="#bdc9ad" strokeWidth="4"/><ellipse cx="56" cy="22" rx="13" ry="4" fill="#d8d7b8"/><Eyes y={86} small sleeping={sleeping}/><path d="M87 123 77 157h46l-10-34Z" fill="#a4b6a3" stroke="#dfd7b6" strokeWidth="2"/><path d="m88 132 24 0m-27 10h30m-33 10h36" stroke="#d7d6b4" strokeWidth="2"/></>}
   {id==='pragyan'&&<><g transform="rotate(-10 52 86)"><Panel x={51} y={67} w={59} h={65}/></g><Wheels small/><path d="M58 99h89l11 31-27 10H64Z" fill="#d6b982" stroke="#e8dab7" strokeWidth="3"/><rect x="74" y="70" width="70" height="42" rx="13" fill="#d9c391" stroke="#efe1bc" strokeWidth="3"/><Eyes x={109} y={87} small sleeping={sleeping}/><path d="M131 70V45" stroke="#c1c9ab" strokeWidth="3"/></>}
+  {id==='peanut'&&<g aria-label="Baby Mr. Peanut, a little peanut pal">
+    <ellipse cx="78" cy="168" rx="16" ry="6" fill="#3d4a55"/>
+    <ellipse cx="122" cy="168" rx="16" ry="6" fill="#3d4a55"/>
+    <path d="M100 52c-24 1-36 18-33 36 2 12 10 18 16 22-13 7-22 20-19 36 3 22 21 32 36 32s33-10 36-32c3-16-6-29-19-36 6-4 14-10 16-22 3-18-9-35-33-36z" fill="#e0b24a" stroke="#f4df9c" strokeWidth="3"/>
+    <path d="M100 64c-12 8-14 20-8 30 4 6 12 6 16 0 6-10 4-22-8-30z" fill="#efc86a" opacity=".7"/>
+    <path d="M78 108c-8 10-8 24 2 32" fill="none" stroke="#c8922e" strokeWidth="2" opacity=".55"/>
+    {sleeping
+      ? <path d="M62 112q-16 8-10 20" fill="none" stroke="#e0b24a" strokeWidth="8" strokeLinecap="round"/>
+      : <path d="M62 108q-22-2-24 16" fill="none" stroke="#e0b24a" strokeWidth="8" strokeLinecap="round"/>}
+    {sleeping
+      ? <path d="M138 112q16 8 10 20" fill="none" stroke="#e0b24a" strokeWidth="8" strokeLinecap="round"/>
+      : <path d="M138 104q24-10 28 8" fill="none" stroke="#e0b24a" strokeWidth="8" strokeLinecap="round"/>}
+    <circle cx="40" cy={sleeping?132:122} r="8" fill="#f4efe4" stroke="#d9d0bc" strokeWidth="1.5"/>
+    <circle cx={sleeping?160:166} cy={sleeping?132:110} r="8" fill="#f4efe4" stroke="#d9d0bc" strokeWidth="1.5"/>
+    {sleeping
+      ? <><path d="M78 86q8 7 16 0" fill="none" stroke="#5c6d62" strokeWidth="3" strokeLinecap="round"/><path d="M106 86q8 7 16 0" fill="none" stroke="#5c6d62" strokeWidth="3" strokeLinecap="round"/></>
+      : <><circle cx="86" cy="84" r="13" fill="#f7f1e4"/><circle cx="86" cy="85" r="8" fill="#2c4d6e"/><circle cx="83" cy="82" r="3" fill="#d7ecf7"/><circle cx="114" cy="84" r="13" fill="#f7f1e4"/><circle cx="114" cy="85" r="8" fill="#2c4d6e"/><circle cx="111" cy="82" r="3" fill="#d7ecf7"/><path d="M94 100q6 6 12 0" fill="none" stroke="#8a6230" strokeWidth="2.5" strokeLinecap="round"/></>}
+    <ellipse cx="100" cy="50" rx="46" ry="8" fill="#243044" stroke="#d5deea" strokeWidth="2"/>
+    <path d="M68 48V22q0-12 32-12t32 12v26" fill="#2c3c55" stroke="#d5deea" strokeWidth="2"/>
+    <rect x="68" y="36" width="64" height="10" rx="2" fill="#e7eef6"/>
+  </g>}
   {id==='clippy'&&<g aria-label="Clippy, a helpful paperclip pal">
     <path d="M68 162V86Q68 42 102 42t34 44v58q0 18-18 18t-18-18V96q0-12 12-12t12 12v36" fill="none" stroke="#efe6cc" strokeWidth="18" strokeLinecap="round"/>
     <path d="M68 162V86Q68 42 102 42t34 44v58q0 18-18 18t-18-18V96q0-12 12-12t12 12v36" fill="none" stroke="#c6b48e" strokeWidth="4" strokeLinecap="round"/>
@@ -33,7 +54,9 @@ export function SpaceBuddyArt({id,sleeping=false}:{id:NewBuddyId;sleeping?:boole
  </g>;
 }
 export function SpaceBuddyAvatar({id,sleeping=false}:{id:NewBuddyId;sleeping?:boolean}) {
- return <svg viewBox="0 0 200 180" role="img" aria-label={`${id === 'insight' ? 'InSight' : id[0].toUpperCase()+id.slice(1)}, ${id === 'clippy' ? 'a helpful paperclip pal' : 'a little space buddy'}`}><SpaceBuddyArt id={id} sleeping={sleeping}/></svg>;
+ const label = id === 'insight' ? 'InSight' : id === 'peanut' ? 'Baby Mr. Peanut' : id[0].toUpperCase()+id.slice(1);
+ const role = id === 'clippy' ? 'a helpful paperclip pal' : id === 'peanut' ? 'a little peanut pal' : 'a little space buddy';
+ return <svg viewBox="0 0 200 180" role="img" aria-label={`${label}, ${role}`}><SpaceBuddyArt id={id} sleeping={sleeping}/></svg>;
 }
 
 export function SpaceBuddyRitual({id}:{id:NewBuddyId}) {
@@ -48,5 +71,6 @@ export function SpaceBuddyRitual({id}:{id:NewBuddyId}) {
   {id==='vikram'&&<><path d="m-29 5 17-25h31L31 5Z" fill="#b8bf9f" stroke="#e5d6b1" strokeWidth="2"/><path d="M-18-10H23M-23 0H28" stroke="#d8d5b1" strokeWidth="2"/></>}
   {id==='pragyan'&&[-22,0,22].map((x)=><path key={x} transform={`translate(${x} 0)`} d="M1-14a11 11 0 1 0 8 17A11 11 0 0 1 1-14Z" fill="#d9ceaa" stroke="#e9dcb7" strokeWidth="1.5"/>)}
   {id==='clippy'&&<g aria-label="A little helper card with one paper heart"><rect x="-18" y="-28" width="36" height="26" rx="3" fill="#f6efd8" stroke="#d5c7a4" strokeWidth="2"/><path d="M0-14q-7-7-4-9 4-2 4 2 2-4 4-2 2 3-4 9" fill="#d07a62"/></g>}
+  {id==='peanut'&&<g aria-label="A tiny hat tip and one pretend peanut"><ellipse cx="-16" cy="-8" rx="16" ry="4" fill="#2c3c55" stroke="#d5deea" strokeWidth="1.5"/><path d="M-28-10v-16q0-6 12-6t12 6v16" fill="#2c3c55" stroke="#d5deea" strokeWidth="1.5"/><path d="M8-6c-7 0-10 6-8 11 1 4 5 5 8 5s7-1 8-5c2-5-1-11-8-11z" fill="#e0b24a" stroke="#f4df9c" strokeWidth="1.5"/></g>}
  </g>;
 }

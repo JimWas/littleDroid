@@ -14,17 +14,19 @@ const rulesSource=(await readFile(new URL('../src/BB8PlaydateRules.ts',import.me
 const {greetingFor,handshakeFor,ritualFor}=await import(asModule(rulesSource));
 const modelSource=(await readFile(new URL('../src/BB8SpaceBuddyModels.tsx',import.meta.url),'utf8')).replace("import './BB8SpaceBuddies.css';",'');
 const {SpaceBuddyAvatar}=await import(asModule(`import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};\n${modelSource}`));
-const newIds=['sojourner','spirit','curiosity','philae','insight','huygens','vikram','pragyan','clippy'];
+const newIds=['sojourner','spirit','curiosity','philae','insight','huygens','vikram','pragyan','clippy','peanut'];
 test('the newer buddies join the original three without replacing them',()=>{
- assert.equal(Object.keys(buddyNames).length,12);
+ assert.equal(Object.keys(buddyNames).length,13);
  for(const id of ['percy','oppy','ginny',...newIds]) {assert.ok(buddyNames[id]);assert.ok(buddyProfiles[id].mission);}
- assert.equal(new Set(newIds.map(id=>buddyProfiles[id].mission)).size,9);
+ assert.equal(new Set(newIds.map(id=>buddyProfiles[id].mission)).size,10);
  assert.equal(buddyProfiles.clippy.kind,'paperclip');
+ assert.equal(buddyNames.peanut,'Baby Mr. Peanut');
+ assert.equal(buddyProfiles.peanut.kind,'peanut');
 });
 test('every buddy has a Wikipedia link',()=>{
  assert.deepEqual(Object.keys(buddyWikipedia).sort(),Object.keys(buddyNames).sort());
  for(const id of Object.keys(buddyNames)){
-  assert.match(buddyWikipedia[id],/^https:\/\/en\.wikipedia\.org\/wiki\/[A-Za-z0-9_()#-]+$/);
+  assert.match(buddyWikipedia[id],/^https:\/\/en\.wikipedia\.org\/wiki\/[A-Za-z0-9_.()#-]+$/);
   assert.notEqual(buddyWikipedia[id],'https://en.wikipedia.org/wiki/');
  }
 });
@@ -57,7 +59,14 @@ test('every newer buddy model renders awake and asleep without duplicate SVG ide
    assert.doesNotMatch(asleep, /x="150" y="122"/);
    assert.match(asleep, /M68 162V86/);
   }
+  if (id === 'peanut') {
+   assert.match(awake, /Baby Mr\. Peanut/);
+   assert.match(awake, /#2c3c55/);
+   assert.match(awake, /#2c4d6e/);
+   assert.doesNotMatch(asleep, /#2c4d6e/);
+   assert.match(asleep, /#2c3c55/);
+  }
   drawings.add(awake);
  }
- assert.equal(drawings.size,9);
+ assert.equal(drawings.size,10);
 });
