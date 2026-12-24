@@ -57,9 +57,9 @@ test('ambient and cowboy stories appear automatically, with buddy stories reserv
 
 test('new shared moments stay on playdates, and solo moments stay with the right droid',()=>{
  const rng=random(311),solo=new Set(),nine=new Set(),shared=new Set();
- const sharedIds=['playdate-mirror','playdate-still','playdate-bolt','playdate-whisper','playdate-race','playdate-ceiling','playdate-lineup','playdate-tent','playdate-cookie','playdate-echo','playdate-picture','playdate-map','playdate-pillow'];
- const bb8Ids=['bb8-antenna','bb8-rocks','bb8-bow','bb8-name','bb8-yarn','bb8-shades'];
- const bb9eIds=['bb9e-watch','bb9e-stack','bb9e-hello','bb9e-labels','bb9e-crumb','bb9e-notes'];
+ const sharedIds=['playdate-mirror','playdate-still','playdate-bolt','playdate-whisper','playdate-race','playdate-ceiling','playdate-lineup','playdate-tent','playdate-cookie','playdate-echo','playdate-picture','playdate-map','playdate-pillow','playdate-oil','playdate-string','playdate-flashlight','playdate-socks'];
+ const bb8Ids=['bb8-antenna','bb8-rocks','bb8-bow','bb8-name','bb8-yarn','bb8-shades','bb8-mitten','bb8-ball','bb8-whisper','bb8-planet'];
+ const bb9eIds=['bb9e-watch','bb9e-stack','bb9e-hello','bb9e-labels','bb9e-crumb','bb9e-notes','bb9e-button','bb9e-bookmark','bb9e-smudge','bb9e-crayons'];
  for(let i=0;i<20000;i++) {
   solo.add(pickLittleActivity(null,rng,{...awake,resident:'bb8'}).id);
   nine.add(pickLittleActivity(null,rng,{...awake,resident:'bb9e'}).id);

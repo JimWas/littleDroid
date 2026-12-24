@@ -88,6 +88,70 @@ export function DroidSoloMomentProps({ id, resident }: { id: string; resident: D
       <path className="bb9e-notes-mark" d="M8 10l7 7 14-16" fill="none" stroke="#5d6d64" strokeWidth="3"/>
     </g>
   </g>;
+  if (id === 'bb8-mitten') return <g transform={shift} aria-label="A tiny mitten worn as a hat">
+    <g className="bb8-mitten-wear" transform="translate(478 214)">
+      <path d="M-22 16q-8-28 8-36 18-8 28 8 8 12 2 28z" fill="#d98972" stroke="#f6ebc8" strokeWidth="3"/>
+      <path className="bb8-mitten-thumb" d="M16 8q22 4 18 22-12 8-22-2" fill="#d98972" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M-16 14h28" stroke="#f6ebc8" strokeWidth="3"/>
+    </g>
+  </g>;
+  if (id === 'bb8-ball') return <g transform={shift} aria-label="A soft ball that rolls away and comes back">
+    <ellipse cx="430" cy="428" rx="70" ry="8" fill="#5f6a62" opacity=".22"/>
+    <g className="bb8-ball-roll">
+      <circle cx="392" cy="406" r="18" fill="#e0a878" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M382 400q10 8 20 0" fill="none" stroke="#f6ebc8" strokeWidth="2"/>
+    </g>
+    <g className="bb8-ball-look"><rect x="548" y="248" width="78" height="28" rx="12" fill="#3d5248"/><text x="587" y="267" textAnchor="middle" fill="#f6ebc8" fontSize="14">behind?</text></g>
+  </g>;
+  if (id === 'bb8-whisper') return <g transform={shift} aria-label="A careful whisper for the camera">
+    <Bubble className="bb8-camera-soft" x={392} y={268} text="psst"/>
+    <Bubble className="bb8-camera-loud" x={400} y={228} text="PSST"/>
+    <Bubble className="bb8-camera-again" x={392} y={268} text="psst"/>
+  </g>;
+  if (id === 'bb8-planet') return <g transform={shift} aria-label="A wobbly circle that becomes Saturn">
+    <g className="bb8-planet-card" transform="translate(612 372)">
+      <rect x="-40" y="-36" width="80" height="72" rx="8" fill="#f7edd4" stroke="#c4b48a" strokeWidth="3"/>
+      <circle cx="0" cy="-2" r="16" fill="none" stroke="#c48462" strokeWidth="3"/>
+      <ellipse className="bb8-planet-ring" cx="0" cy="-2" rx="28" ry="8" fill="none" stroke="#d7a06d" strokeWidth="3"/>
+    </g>
+    <g className="bb8-planet-name"><rect x="548" y="292" width="78" height="28" rx="12" fill="#3d5248"/><text x="587" y="311" textAnchor="middle" fill="#f6ebc8" fontSize="14">Saturn</text></g>
+  </g>;
+  if (id === 'bb9e-button') return <g transform={shift} aria-label="A missing cardigan button, found and lined up">
+    <g transform="translate(348 404)">
+      <path d="M-38 -16h76v54h-76z" fill="#8eb8c4" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M-38 -16q38 20 76 0" fill="#6f9eac"/>
+      <circle cx="-16" cy="12" r="7" fill="#f7edd4" stroke="#3d5248" strokeWidth="2"/>
+      <circle cx="16" cy="12" r="7" fill="#f7edd4" stroke="#3d5248" strokeWidth="2"/>
+      <circle cx="0" cy="30" r="7" fill="none" stroke="#3d5248" strokeWidth="2.5" strokeDasharray="4 3"/>
+    </g>
+    <g className="bb8-button-found">
+      <circle cx="404" cy="430" r="9" fill="#f0c56e" stroke="#f6ebc8" strokeWidth="2"/>
+    </g>
+    <g className="bb9e-button-done"><rect x="300" y="348" width="70" height="26" rx="10" fill="#3d5248"/><text x="335" y="366" textAnchor="middle" fill="#f6ebc8" fontSize="14">found</text></g>
+  </g>;
+  if (id === 'bb9e-bookmark') return <g transform={shift} aria-label="A storybook with a ribbon checked twice">
+    <g transform="translate(346 396)">
+      <path d="M-46 -14q46-20 92 0v68q-46-16-92 0z" fill="#f7edd4" stroke="#c4b48a" strokeWidth="3"/>
+      <path d="M0 -12v64" stroke="#c4b48a" strokeWidth="2"/>
+      <path d="M-28 8h20M-28 22h16M16 8h20M16 22h14" stroke="#8d7a55" strokeWidth="2"/>
+      <path className="bb9e-bookmark-ribbon" d="M24 -30v48l10-8 10 8v-48z" fill="#d06b62" stroke="#f6ebc8" strokeWidth="2"/>
+    </g>
+    <g className="bb9e-bookmark-again"><rect x="292" y="332" width="62" height="26" rx="10" fill="#3d5248"/><text x="323" y="350" textAnchor="middle" fill="#f6ebc8" fontSize="14">twice</text></g>
+  </g>;
+  if (id === 'bb9e-smudge') return <g transform={shift} aria-label="One smudge wiped from the porthole">
+    <circle className="bb9e-smudge-spot" cx="548" cy="148" r="10" fill="#d7c49a" stroke="#f6ebc8" strokeWidth="2"/>
+    <g className="bb9e-smudge-cloth" transform="translate(500 168)">
+      <rect x="-16" y="-10" width="32" height="22" rx="6" fill="#efe4c4" stroke="#c4b48a" strokeWidth="3"/>
+    </g>
+    <circle className="bb9e-smudge-clear" cx="548" cy="148" r="6" fill="#fff6d8"/>
+    <g className="bb9e-smudge-nod"><rect x="500" y="228" width="64" height="28" rx="12" fill="#3d5248"/><text x="532" y="247" textAnchor="middle" fill="#f6ebc8" fontSize="14">clear</text></g>
+  </g>;
+  if (id === 'bb9e-crayons') return <g transform={shift} aria-label="Crayons lined up from shortest to longest">
+    {[0,1,2,3].map(i => <g key={i} className={i === 3 ? 'bb9e-crayon-last' : undefined} transform={`translate(${332 + i * 26} 0)`}>
+      <rect x="-8" y={422 - (24 + i * 10)} width="16" height={24 + i * 10} rx="3" fill={['#d98972','#e0a878','#8eb8c4','#8fb39a'][i]} stroke="#f6ebc8" strokeWidth="2"/>
+      <path d={`M-8 ${422 - (24 + i * 10)} l8 -9 8 9`} fill="#f7edd4" stroke="#c4b48a" strokeWidth="2"/>
+    </g>)}
+  </g>;
   return null;
 }
 
@@ -176,6 +240,42 @@ export function DroidSharedMomentProps({ id }: { id: string }) {
       <rect x="438" y="372" width="84" height="48" rx="14" fill="#d2bdd0" stroke="#f6ebc8" strokeWidth="3"/>
     </g>
     <Bubble className="bb8-pillow-perfect" x={480} y={338} text="perfect"/>
+  </g>;
+  if (id === 'playdate-oil') return <g aria-label="An oil can passed from BB-9E to BB-8 and back">
+    <g className="bb8-oil-can">
+      <rect x="462" y="372" width="36" height="42" rx="8" fill="#c4b49a" stroke="#5c635c" strokeWidth="3"/>
+      <path d="M498 384h16l8-10" fill="none" stroke="#5c635c" strokeWidth="4"/>
+      <rect x="470" y="360" width="20" height="14" rx="4" fill="#8d7a55"/>
+    </g>
+    <Bubble className="bb8-oil-sip" x={430} y={338} text="sip"/>
+    <Bubble className="bb8-oil-back" x={548} y={338} text="back"/>
+  </g>;
+  if (id === 'playdate-string') return <g aria-label="A tangled string that leads to a paper star">
+    <path d="M400 416q70-16 140 0v22q-70 12-140 0z" fill="#8eae9a" stroke="#e4edd4" strokeWidth="3"/>
+    <path className="bb8-string-line" d="M418 408q36-28 62 4 18 22 46-8 16-18 40 6" fill="none" stroke="#f0c56e" strokeWidth="5"/>
+    <path className="bb8-string-star" d="M548 368l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#e0a23a" stroke="#fff4d2" strokeWidth="2"/>
+    <Bubble className="bb8-string-found" x={480} y={332} text="star"/>
+  </g>;
+  if (id === 'playdate-flashlight') return <g aria-label="One flashlight traded between the storybook and the room">
+    <path d="M424 360q56-18 112 0v52q-56-14-112 0z" fill="#f7edd4" stroke="#8d7a55" strokeWidth="4"/>
+    <path d="M480 362v48" stroke="#c4b48a" strokeWidth="2"/>
+    <path className="bb8-flash-beam" d="M462 292 430 360h100L498 292z" fill="#f6e7b0" opacity=".55"/>
+    <g className="bb8-flash-light" transform="translate(480 292)">
+      <rect x="-22" y="-8" width="44" height="18" rx="6" fill="#e0c48a" stroke="#8d7a55" strokeWidth="3"/>
+      <circle cx="16" cy="1" r="5" fill="#fff4c8"/>
+    </g>
+    <Bubble className="bb8-flash-turn" x={548} y={332} text="your turn"/>
+  </g>;
+  if (id === 'playdate-socks') return <g aria-label="Two socks that make a pair">
+    <g className="bb8-sock-left" transform="translate(418 396)">
+      <path d="M-10 -28h22v34q20 5 20 20h-42q0-20 0-34z" fill="#d98972" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M-10 -10h22" stroke="#f6ebc8" strokeWidth="3"/>
+    </g>
+    <g className="bb8-sock-right" transform="translate(542 396)">
+      <path d="M-10 -28h22v34q20 5 20 20h-42q0-20 0-34z" fill="#f0c56e" stroke="#f6ebc8" strokeWidth="3"/>
+      <path d="M-10 -10h22" stroke="#8d7a55" strokeWidth="3"/>
+    </g>
+    <Bubble className="bb8-sock-pair" x={480} y={332} text="pair"/>
   </g>;
   return null;
 }

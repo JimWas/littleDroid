@@ -218,6 +218,18 @@ export const littleActivities = [
   { id: 'bb9e-labels', label: 'Shelf labels', title: 'Each toy, in its place', detail: 'BB-9E lines up three toys, labels each one, and straightens the last label twice.' },
   { id: 'bb9e-crumb', label: 'Saved crumb', title: 'For later', detail: 'BB-9E sets one cookie crumb aside, checks that it is still there, and leaves it for later.' },
   { id: 'bb9e-notes', label: 'Window notes', title: 'One star, carefully noted', detail: 'BB-9E watches one star, gives a small nod, and files the sighting away as important.' },
+  { id: 'bb8-mitten', label: 'Mitten hat', title: 'A very stylish thumb', detail: 'BB-8 finds one tiny mitten and wears it on his dome. The thumb flops over his lens, and he decides this is a very stylish look.' },
+  { id: 'bb8-ball', label: 'Ball that came back', title: 'Someone sent it home', detail: 'A soft ball rolls away and rolls right back. BB-8 looks behind himself, sure someone else sent it home.' },
+  { id: 'bb8-whisper', label: 'Camera whisper', title: 'A beep meant only for you', detail: 'BB-8 rolls close and whispers a beep meant only for you. The whole nursery hears it, so he tries again, even more carefully.' },
+  { id: 'bb8-planet', label: 'A circle planet', title: 'This one is Saturn', detail: 'BB-8 draws one wobbly circle, adds a ring, and announces that it is Saturn.' },
+  { id: 'bb9e-button', label: 'Missing button', title: 'Found in the blanket fold', detail: 'BB-9E counts the buttons on teddy’s little cardigan. One is gone. He finds it in a blanket fold and lines it back up.' },
+  { id: 'bb9e-bookmark', label: 'Bookmark twice', title: 'Ready for next time', detail: 'BB-9E places a ribbon in the storybook, checks the page, and leaves the book ready for next time.' },
+  { id: 'bb9e-smudge', label: 'Porthole smudge', title: 'The stars look clearer', detail: 'BB-9E wipes a tiny spot on the window. The stars look clearer, and he gives one small nod.' },
+  { id: 'bb9e-crayons', label: 'Crayons by length', title: 'Shortest to longest', detail: 'BB-9E lines the crayons up from shortest to longest, then nudges the last one until the row is even.' },
+  { id: 'playdate-oil', label: 'Oil can', title: 'A sip, then back again', detail: 'BB-9E offers the oil can. BB-8 takes a sip, almost keeps it, then passes it back.' },
+  { id: 'playdate-string', label: 'String to a star', title: 'A tangle, then a paper star', detail: 'A string leads under the quilt. BB-8 tugs and tangles it. BB-9E follows it carefully, and they find a paper star.' },
+  { id: 'playdate-flashlight', label: 'One flashlight', title: 'Everywhere, then the storybook', detail: 'BB-8 shines the flashlight everywhere. BB-9E aims it at the storybook. They trade the light, and both get a turn.' },
+  { id: 'playdate-socks', label: 'A pair of socks', title: 'One sock each', detail: 'Each droid finds one sock. Together they make a pair. BB-8 tries to wear both, then gives one back.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 
