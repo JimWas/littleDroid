@@ -236,6 +236,12 @@ export const littleActivities = [
   { id: 'matching-mittens', label: 'Matching mittens', title: 'Side by side at last', detail: 'He finds one mitten, then the other. The pair only looks right when the mittens stand side by side.' },
   { id: 'two-note-lullaby', label: 'A two-note lullaby', title: 'One note, then a quieter one', detail: 'He beeps the first note and answers with the second. Then he hums the little lullaby once more, quieter.' },
   { id: 'crooked-boat', label: 'The crooked paper boat', title: 'Too fast, then floating again', detail: 'He sails the paper boat too fast, and one corner folds. He folds it back, and the little boat floats again.' },
+  { id: 'balloon-rocket', label: 'Balloon rocket', title: 'One big breath, then zoom!', detail: 'A puffed-up balloon is taped to a long string. He lets go, and it zips across the nursery with a happy flutter. Then he wants to try it again.' },
+  { id: 'moon-buggy', label: 'Moon buggy test drive', title: 'A tiny rover hits a quilt crater', detail: 'He builds a moon buggy from blocks and rolls it over a quilt crater. One bump, two bumps, and a brave little bounce. The buggy survives them all.' },
+  { id: 'mission-control', label: 'Tiny mission control', title: 'All buttons green? Let’s count down.', detail: 'A cardboard control panel lights up under his antenna. He checks every button, takes a deep breath, and counts down: three… two… one… liftoff!' },
+  { id: 'space-snack', label: 'Zero-gravity snack', title: 'A star biscuit, adrift', detail: 'A little star biscuit floats off his snack tray. He waits, reaches, misses, and catches it with the gentlest little boop. Space snack, secured.' },
+  { id: 'moon-boots', label: 'Moon boots', title: 'One small step, then a giant hop', detail: 'Two oversized cardboard moon boots. He takes one careful step, then one enormous bouncy leap across the quilt. The whole galaxy hears his landing beep.' },
+  { id: 'galaxy-jar', label: 'A galaxy in a jar', title: 'Swirl, sparkle, spiral', detail: 'A jar of water, glitter, and one drop of blue swirls into a tiny spiral galaxy. He gives it a gentle shake, then sits very still to watch it turn.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 

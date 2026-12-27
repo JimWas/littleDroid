@@ -1,0 +1,95 @@
+/* Little space and rocket moments. The ordinary activity loop repeats these every 8–10 seconds. */
+.bb8-balloon-rocket{animation:bb8-balloon-rocket 10s ease-in-out infinite}
+@keyframes bb8-balloon-rocket{
+  0%,8%{transform:translate(0,0);opacity:1}
+  20%{transform:translate(56px,-2px)}
+  38%{transform:translate(144px,-7px)}
+  56%{transform:translate(232px,-8px)}
+  68%{transform:translate(286px,-6px);opacity:1}
+  78%,100%{transform:translate(304px,-6px);opacity:0}
+}
+.bb8-balloon-rocket-tag{opacity:0;animation:bb8-balloon-rocket-tag 10s ease-in-out infinite}
+@keyframes bb8-balloon-rocket-tag{0%,52%,100%{opacity:0}62%,82%{opacity:1}}
+
+.bb8-moon-buggy{transform-box:fill-box;transform-origin:center;animation:bb8-moon-buggy 9s ease-in-out infinite}
+@keyframes bb8-moon-buggy{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  16%{transform:translate(14px,-3px) rotate(-2deg)}
+  30%{transform:translate(26px,1px) rotate(2deg)}
+  48%{transform:translate(42px,-9px) rotate(5deg)}
+  62%{transform:translate(42px,0) rotate(0)}
+  78%{transform:translate(18px,0)}
+}
+.bb8-moon-buggy-dust{animation:bb8-moon-buggy-dust 9s ease-in-out infinite}
+@keyframes bb8-moon-buggy-dust{0%,100%{opacity:0}18%,62%{opacity:.85}80%{opacity:0}}
+.bb8-moon-buggy-tag{opacity:0;animation:bb8-moon-buggy-tag 9s ease-in-out infinite}
+@keyframes bb8-moon-buggy-tag{0%,42%,100%{opacity:0}52%,80%{opacity:1}}
+
+.bb8-mission-light{animation:bb8-mission-light 2.4s linear infinite}
+@keyframes bb8-mission-light{0%,100%{opacity:.35}50%{opacity:1}}
+.bb8-mission-signal{animation:bb8-mission-signal 9s ease-in-out infinite}
+@keyframes bb8-mission-signal{0%,100%{opacity:.35}45%,72%{opacity:1}}
+.bb8-mission-tag{opacity:0;animation:bb8-mission-tag 9s ease-in-out infinite}
+@keyframes bb8-mission-tag{0%,58%,100%{opacity:0}68%,88%{opacity:1}}
+
+.bb8-space-snack{transform-box:fill-box;transform-origin:center;animation:bb8-space-snack 9s ease-in-out infinite}
+@keyframes bb8-space-snack{
+  0%,100%{transform:translate(0,0) rotate(-8deg)}
+  25%{transform:translate(-5px,-12px) rotate(5deg)}
+  50%{transform:translate(2px,-22px) rotate(12deg)}
+  74%{transform:translate(10px,-8px) rotate(2deg)}
+}
+.bb8-space-snack-orbit{animation:bb8-space-snack-orbit 9s ease-in-out infinite}
+@keyframes bb8-space-snack-orbit{0%,100%{stroke-dashoffset:0}50%{stroke-dashoffset:22}}
+.bb8-space-snack-trail{animation:bb8-space-snack-trail 9s ease-in-out infinite}
+@keyframes bb8-space-snack-trail{0%,100%{opacity:.45}48%{opacity:.9}}
+.bb8-space-snack-tag{opacity:0;animation:bb8-space-snack-tag 9s ease-in-out infinite}
+@keyframes bb8-space-snack-tag{0%,48%,100%{opacity:0}58%,84%{opacity:1}}
+
+.bb8-moon-boot-left,.bb8-moon-boot-right{transform-box:fill-box;transform-origin:center;animation:bb8-moon-boot-hop 9s ease-in-out infinite}
+.bb8-moon-boot-right{animation-delay:.18s}
+@keyframes bb8-moon-boot-hop{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  12%{transform:translate(0,-6px) rotate(-3deg)}
+  26%{transform:translate(0,0) rotate(0)}
+  44%{transform:translate(24px,-30px) rotate(8deg)}
+  58%{transform:translate(24px,0) rotate(0)}
+  78%{transform:translate(8px,0) rotate(-2deg)}
+}
+.bb8-moon-boot-print{opacity:0;animation:bb8-moon-boot-print 9s ease-out infinite}
+@keyframes bb8-moon-boot-print{0%,32%{opacity:0}42%,82%{opacity:1}92%,100%{opacity:0}}
+.bb8-moon-boot-tag{opacity:0;animation:bb8-moon-boot-tag 9s ease-in-out infinite}
+@keyframes bb8-moon-boot-tag{0%,22%,100%{opacity:0}34%,68%{opacity:1}}
+
+.bb8-galaxy-swirl{transform-box:fill-box;transform-origin:center;animation:bb8-galaxy-swirl 12s linear infinite}
+@keyframes bb8-galaxy-swirl{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.bb8-galaxy-jar-tag{opacity:0;animation:bb8-galaxy-jar-tag 9s ease-in-out infinite}
+@keyframes bb8-galaxy-jar-tag{0%,26%,100%{opacity:0}38%,78%{opacity:1}}
+
+.bb8-rocket-launch-trail{animation:bb8-rocket-launch-trail 9s ease-in infinite}
+@keyframes bb8-rocket-launch-trail{0%,100%{opacity:.2;stroke-dashoffset:0}35%,70%{opacity:.9;stroke-dashoffset:-42}}
+.bb8-rocket-ship{animation:bb8-rocket-ship 9s ease-in infinite}
+@keyframes bb8-rocket-ship{
+  0%,10%{transform:translate(0,0);opacity:0}
+  16%{opacity:1}
+  68%{transform:translate(58px,-92px)}
+  76%,100%{transform:translate(66px,-108px);opacity:0}
+}
+.bb8-rocket-flame{transform-box:fill-box;transform-origin:center top;animation:bb8-rocket-flame .55s ease-in-out infinite alternate}
+@keyframes bb8-rocket-flame{from{transform:scaleY(.7)}to{transform:scaleY(1.2)}}
+.bb8-rocket-sparks circle{animation:bb8-rocket-spark 9s ease-out infinite}
+.bb8-rocket-sparks circle:nth-child(2){animation-delay:.3s}
+.bb8-rocket-sparks circle:nth-child(3){animation-delay:.6s}
+.bb8-rocket-sparks circle:nth-child(4){animation-delay:.9s}
+@keyframes bb8-rocket-spark{0%,30%,100%{opacity:0;transform:translateY(6px)}42%,66%{opacity:1;transform:translateY(0)}}
+
+@media(prefers-reduced-motion:reduce){
+  .bb8-space-props *{animation:none!important}
+  .bb8-space-props .bb8-balloon-rocket-tag,
+  .bb8-space-props .bb8-moon-buggy-tag,
+  .bb8-space-props .bb8-mission-tag,
+  .bb8-space-props .bb8-space-snack-tag,
+  .bb8-space-props .bb8-moon-boot-tag,
+  .bb8-space-props .bb8-galaxy-jar-tag,
+  .bb8-space-props .bb8-moon-boot-print{opacity:1}
+}
