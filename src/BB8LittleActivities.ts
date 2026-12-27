@@ -242,6 +242,12 @@ export const littleActivities = [
   { id: 'space-snack', label: 'Zero-gravity snack', title: 'A star biscuit, adrift', detail: 'A little star biscuit floats off his snack tray. He waits, reaches, misses, and catches it with the gentlest little boop. Space snack, secured.' },
   { id: 'moon-boots', label: 'Moon boots', title: 'One small step, then a giant hop', detail: 'Two oversized cardboard moon boots. He takes one careful step, then one enormous bouncy leap across the quilt. The whole galaxy hears his landing beep.' },
   { id: 'galaxy-jar', label: 'A galaxy in a jar', title: 'Swirl, sparkle, spiral', detail: 'A jar of water, glitter, and one drop of blue swirls into a tiny spiral galaxy. He gives it a gentle shake, then sits very still to watch it turn.' },
+  { id: 'tiny-solder', label: 'Tiny soldering practice', title: 'A neat little bead of solder', detail: 'A practice board, a foam-tipped toy iron, and one tiny bead of solder. He touches the pad, counts to three, and leans in to admire his very neat little joint.' },
+  { id: 'laptop-checkup', label: 'Laptop checkup', title: 'One screw, then a happy fan', detail: 'A toy laptop has a rattly fan and one missing screw. He opens the little hatch, tightens the screw, and listens proudly as the fan goes quiet.' },
+  { id: 'battery-sort', label: 'Battery tester', title: 'Full, empty, full again', detail: 'A handful of batteries go into the tester one at a time. He lines up the keepers, drops the empty ones in the recycling tub, and gives the tester a satisfied nod.' },
+  { id: 'loose-wire', label: 'The loose wire', title: 'A lamp that just needs a friend', detail: 'A little lamp flickers. He follows the wire, finds the loose end, and tucks it back into its connector. Then he waits… and the light stays on.' },
+  { id: 'led-board', label: 'LED circuit board', title: 'One pad at a time, the lights wake up', detail: 'A row of tiny LEDs sits on a practice board. He touches each pad with a test probe and watches the colors light up one by one. Then he does it backward.' },
+  { id: 'keyboard-key', label: 'The missing B key', title: 'Click — there it is!', detail: 'A tiny keyboard is missing its B key. He finds the keycap under the quilt, presses it back into place, and types one happy little B.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 

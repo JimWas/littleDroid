@@ -1,0 +1,69 @@
+/* Little electronics-repair moments. Each ordinary activity loops about every 9–10 seconds. */
+.bb8-solder-iron{transform-box:fill-box;transform-origin:50% 100%;animation:bb8-solder-iron 10s ease-in-out infinite}
+@keyframes bb8-solder-iron{
+  0%,100%{transform:translateY(-8px) rotate(-8deg)}
+  22%,48%{transform:translateY(0) rotate(0)}
+  62%{transform:translateY(-7px) rotate(-7deg)}
+}
+.bb8-solder-glow{opacity:0;animation:bb8-solder-glow 10s ease-in-out infinite}
+@keyframes bb8-solder-glow{0%,20%,58%,100%{opacity:0}30%,48%{opacity:.9}}
+.bb8-solder-smoke{opacity:0;stroke-dasharray:40;animation:bb8-solder-smoke 10s ease-out infinite}
+@keyframes bb8-solder-smoke{
+  0%,26%{opacity:0;stroke-dashoffset:40;transform:translateY(0)}
+  40%{opacity:.9;stroke-dashoffset:16;transform:translateY(-5px)}
+  60%,100%{opacity:0;stroke-dashoffset:0;transform:translateY(-14px)}
+}
+
+.bb8-laptop-fan{transform-box:fill-box;transform-origin:center;animation:bb8-laptop-fan 2.8s linear infinite}
+@keyframes bb8-laptop-fan{to{transform:rotate(360deg)}}
+.bb8-laptop-driver{animation:bb8-laptop-driver 10s ease-in-out infinite}
+@keyframes bb8-laptop-driver{
+  0%,100%{transform:translate(8px,-4px) rotate(0)}
+  30%,46%{transform:translate(0,0) rotate(-20deg)}
+  60%{transform:translate(6px,-3px) rotate(0)}
+}
+.bb8-laptop-tag{opacity:0;animation:bb8-laptop-tag 10s ease-in-out infinite}
+@keyframes bb8-laptop-tag{0%,30%,100%{opacity:0}42%,80%{opacity:1}}
+
+.bb8-battery-row{animation:bb8-battery-row 10s ease-in-out infinite}
+@keyframes bb8-battery-row{0%,100%{transform:translateX(0)}40%,70%{transform:translateX(4px)}}
+.bb8-battery-pulse{opacity:0;animation:bb8-battery-pulse 10s ease-in-out infinite}
+@keyframes bb8-battery-pulse{0%,20%,75%,100%{opacity:0}36%,56%{opacity:1}}
+
+.bb8-wire-glow{opacity:0;animation:bb8-wire-glow 10s ease-in-out infinite}
+@keyframes bb8-wire-glow{0%,42%,100%{opacity:0}55%,90%{opacity:.35}}
+.bb8-wire-plug{animation:bb8-wire-plug 10s ease-in-out infinite}
+@keyframes bb8-wire-plug{0%,24%{transform:translate(-14px,2px)}44%,100%{transform:translate(0,0)}}
+.bb8-wire-spark{opacity:0;animation:bb8-wire-spark 10s ease-out infinite}
+@keyframes bb8-wire-spark{0%,38%,100%{opacity:0}44%,56%{opacity:1}}
+.bb8-wire-tag{opacity:0;animation:bb8-wire-tag 10s ease-in-out infinite}
+@keyframes bb8-wire-tag{0%,48%,100%{opacity:0}58%,86%{opacity:1}}
+
+.bb8-board-led{opacity:.2;animation:bb8-board-led 9s ease-in-out infinite}
+@keyframes bb8-board-led{0%,100%{opacity:.2}40%,75%{opacity:1}}
+.bb8-board-probe{animation:bb8-board-probe 9s ease-in-out infinite}
+@keyframes bb8-board-probe{0%,100%{transform:translate(0,0)}35%{transform:translate(-12px,4px)}70%{transform:translate(-28px,6px)}}
+.bb8-board-tag{opacity:0;animation:bb8-board-tag 9s ease-in-out infinite}
+@keyframes bb8-board-tag{0%,44%,100%{opacity:0}56%,86%{opacity:1}}
+
+.bb8-keycap{transform-box:fill-box;transform-origin:center bottom;animation:bb8-keycap 9s ease-in-out infinite}
+@keyframes bb8-keycap{
+  0%,18%{transform:translate(-24px,-28px) rotate(-12deg);opacity:0}
+  28%{opacity:1}
+  46%{transform:translate(0,0) rotate(0)}
+  52%{transform:translate(0,3px) scale(.9,.8)}
+  60%,100%{transform:translate(0,0);opacity:1}
+}
+.bb8-keyboard-letter{opacity:0;animation:bb8-keyboard-letter 9s ease-in-out infinite}
+@keyframes bb8-keyboard-letter{0%,55%,100%{opacity:0}64%,88%{opacity:1}}
+
+@media(prefers-reduced-motion:reduce){
+  .bb8-repair-props *{animation:none!important}
+  .bb8-repair-props .bb8-solder-glow,
+  .bb8-repair-props .bb8-laptop-tag,
+  .bb8-repair-props .bb8-battery-pulse,
+  .bb8-repair-props .bb8-wire-glow,
+  .bb8-repair-props .bb8-wire-tag,
+  .bb8-repair-props .bb8-board-tag,
+  .bb8-repair-props .bb8-keyboard-letter{opacity:1}
+}
