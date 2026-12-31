@@ -56,8 +56,13 @@ test('every newer buddy model renders awake and asleep without duplicate SVG ide
   if (id === 'clippy') {
    assert.match(awake, /M68 162V86/);
    assert.match(awake, /x="150" y="122"/);
+   assert.match(awake, /M95 78q9 12 18 0/);
+   assert.match(awake, /#e7a090/);
+   assert.doesNotMatch(awake, /M84 50q12-10 18 2/);
    assert.doesNotMatch(asleep, /x="150" y="122"/);
+   assert.doesNotMatch(asleep, /#e7a090/);
    assert.match(asleep, /M68 162V86/);
+   assert.match(asleep, /M95 78q9 12 18 0/);
   }
   if (id === 'peanut') {
    assert.match(awake, /Baby Mr\. Peanut/);
