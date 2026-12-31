@@ -57,7 +57,7 @@ test('every newer buddy model renders awake and asleep without duplicate SVG ide
    assert.match(awake, /M68 162V86/);
    assert.match(awake, /x="150" y="122"/);
    assert.match(awake, /M95 78q9 12 18 0/);
-   assert.match(awake, /#e7a090/);
+   assert.equal((awake.match(/#e7a090/g) || []).length, 2);
    assert.doesNotMatch(awake, /M84 50q12-10 18 2/);
    assert.doesNotMatch(asleep, /x="150" y="122"/);
    assert.doesNotMatch(asleep, /#e7a090/);
