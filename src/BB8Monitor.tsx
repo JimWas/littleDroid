@@ -42,6 +42,7 @@ import { droidProfiles, readResident, type DroidId } from './DroidProfiles';
 
 const SoundWorkshop = lazy(() => import('./DroidSoundWorkshop'));
 const DroidConversationModal = lazy(() => import('./DroidConversationModal'));
+const ViolinLesson = lazy(() => import('./ViolinLesson'));
 const committedRoomLayout = parseNurseryLayout(committedNurseryJson);
 const plushSpots: { id: RoomItemId; x: number; y: number; rotate: number }[] = [
   { id: 'plush-right', x: 765, y: 414, rotate: 8 },
@@ -261,6 +262,7 @@ export default function BB8Monitor() {
     window.history.replaceState(null, '', url); setResident(next);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }
+  if (new URLSearchParams(window.location.search).has('violin-lesson')) return <Suspense fallback={<p>Opening the little violin lesson…</p>}><ViolinLesson resident={resident}/></Suspense>;
   if (new URLSearchParams(window.location.search).has('sound-workshop')) return <Suspense fallback={<p>Opening your little sound workshop…</p>}><SoundWorkshop resident={resident}/></Suspense>;
   // Remounting closes the previous nursery's audio and timers before opening the other.
   return <DroidMonitor danceVolume={danceVolume} onDanceVolume={setDanceVolume} danceMode={danceMode} danceGroove={danceGroove} onDanceGroove={setDanceGroove} onDanceChange={setDanceMode} key={resident} resident={resident} onResidentChange={selectResident} theatre={theatre} onTheatreChange={setTheatre}/>;
@@ -1088,6 +1090,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, d
           <div className="bb8-sound-mix" aria-label="Sound settings"><label className="bb8-volume">Nursery volume <input disabled={danceMode} type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><span>{volume}%</span></label><label className="bb8-volume">Lullaby music <input disabled={danceMode} type="range" min="0" max="100" value={musicVolume} onChange={event => setMusicVolume(Number(event.target.value))}/><span>{musicVolume}%</span></label><label className="bb8-volume">Droid voices &amp; beeps <input disabled={danceMode} type="range" min="0" max="100" value={voiceVolume} onChange={event => setVoiceVolume(Number(event.target.value))}/><span>{voiceVolume}%</span></label><small className="bb8-sound-mix-note">Balance the lullaby against {droidName}’s beeps, boops and chatter. Droid voices get an extra clarity boost. Saved on this device.</small></div>
           <a className="bb8-sound-workshop-link" href={`${resident === 'bb9e' ? '/bb9' : '/bb8'}?sound-workshop=1`}>✦ Make your own droid sounds</a>
           <button type="button" className="bb8-sound-workshop-link" onClick={() => { if (activity === 'sleeping') chooseActivity('up'); setTalkOpen(open => !open); }}>🎙 Talk with {droidName}</button>
+          <a className="bb8-sound-workshop-link" href={`${resident === 'bb9e' ? '/bb9' : '/bb8'}?violin-lesson=1`}>🎻 Violin note lesson</a>
           <a className="bb8-sound-workshop-link" href="/bb8/wiki">📖 Droidpedia</a>
         </section>
         <aside className="bb8-sidebar">

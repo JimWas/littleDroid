@@ -15,6 +15,7 @@ A cozy, interactive BB-8 nursery: a little peace of mind from a galaxy far, far 
 - Rotating family photos on the wall and crib.
 - Night vision, theatre mode, fullscreen, and downloadable nursery snapshots.
 - Nursery notes and a cute Matrix-style dream terminal.
+- Interactive first-position violin note lesson with BB-8 or BB-9E at `/bb8?violin-lesson=1` and `/bb9?violin-lesson=1`.
 - Browser storage for the battery, cuddle crew, and nursery notes.
 
 ## Run locally

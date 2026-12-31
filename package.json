@@ -15,7 +15,8 @@
     "test:sound-studio": "node --test scripts/test-sound-studio.mjs",
     "test:idle": "node --experimental-strip-types --test scripts/test-idle-behaviors.mjs",
     "test:duration": "node --test scripts/test-pastime-duration.mjs",
-    "test:layout": "node --experimental-strip-types --test scripts/test-nursery-layout.mjs"
+    "test:layout": "node --experimental-strip-types --test scripts/test-nursery-layout.mjs",
+    "test:violin": "node --experimental-strip-types --test scripts/test-violin-lesson.mjs"
   },
   "dependencies": {
     "react": "^19.2.4",
