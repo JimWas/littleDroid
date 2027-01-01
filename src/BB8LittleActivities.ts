@@ -248,6 +248,16 @@ export const littleActivities = [
   { id: 'loose-wire', label: 'The loose wire', title: 'A lamp that just needs a friend', detail: 'A little lamp flickers. He follows the wire, finds the loose end, and tucks it back into its connector. Then he waits… and the light stays on.' },
   { id: 'led-board', label: 'LED circuit board', title: 'One pad at a time, the lights wake up', detail: 'A row of tiny LEDs sits on a practice board. He touches each pad with a test probe and watches the colors light up one by one. Then he does it backward.' },
   { id: 'keyboard-key', label: 'The missing B key', title: 'Click — there it is!', detail: 'A tiny keyboard is missing its B key. He finds the keycap under the quilt, presses it back into place, and types one happy little B.' },
+  { id: 'pancake-flip', label: 'Pancake flip', title: 'Breakfast is saved', detail: 'The first pancake lands folded. He waits, tries again, and the second one lands flat. Breakfast is saved.' },
+  { id: 'jam-toast', label: 'Jam toast', title: 'Ready for a friend', detail: 'He spreads jam a little too far, then smooths it back to the edges. One toast, ready for a friend.' },
+  { id: 'measuring-cups', label: 'Measuring cups', title: 'One cup, then half', detail: 'One cup of pretend flour, then half a cup. He checks the line twice before he pours.' },
+  { id: 'veggie-soup', label: 'Veggie soup', title: 'A spoon that stands up', detail: 'He drops in a carrot, a pea, and a star-shaped noodle. Then he stirs until the spoon stands up for a second.' },
+  { id: 'cookie-cutters', label: 'Cookie cutters', title: 'The blob stays', detail: 'A star cutter, a moon cutter, and one blob that was supposed to be a heart. He keeps the blob anyway.' },
+  { id: 'lemonade-stand', label: 'Lemonade stand', title: 'The first surprised sip', detail: 'He squeezes a pretend lemon, stirs, and sets out one tiny cup. The first sip gets a surprised little beep.' },
+  { id: 'pizza-night', label: 'Pizza night', title: 'One plain corner', detail: 'He pats the dough, adds three toppings, and leaves one corner plain for anyone who wants it simple.' },
+  { id: 'birthday-cake', label: 'Birthday cake', title: 'The first slice waits', detail: 'He stacks two little layers, adds one candle, and saves the first slice.' },
+  { id: 'washing-berries', label: 'Washing berries', title: 'Biggest to smallest', detail: 'He rinses three pretend berries, pats them dry, and lines them up from biggest to smallest.' },
+  { id: 'recipe-card', label: 'Recipe card', title: 'The last line', detail: 'He follows the card one step at a time, loses his place, finds it again, and finishes the last line.' },
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 
