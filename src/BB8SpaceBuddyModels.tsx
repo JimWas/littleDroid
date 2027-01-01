@@ -1,9 +1,10 @@
 import type { NewBuddyId } from './BB8BuddyCatalog';
 import './BB8SpaceBuddies.css';
 
-function Eyes({x=100,y=83,small=false,sleeping=false}:{x?:number;y?:number;small?:boolean;sleeping?:boolean}) {
+function Eyes({x=100,y=83,small=false,sleeping=false,happy=false}:{x?:number;y?:number;small?:boolean;sleeping?:boolean;happy?:boolean}) {
  const r=small?10:14;
- return <g className="space-buddy-face">{[-1,1].map(side=><g key={side} transform={`translate(${x+side*(r+3)} ${y})`}><circle r={r+3} fill="#ece1bf"/><circle r={r} fill="#334d47"/>{sleeping?<path d={`M${-r*.6} 1q${r*.6} 7 ${r*1.2} 0`} stroke="#a7c5b7" strokeWidth="3" fill="none"/>:<><ellipse cx="-3" cy="-3" rx={r*.35} ry={r*.45} fill="#b9d5cd"/><circle cx="5" cy="5" r="2" fill="#e8e0c2"/></>}</g>)}<path d={`M${x-5} ${y+r+6}q5 5 10 0`} stroke="#6a8976" strokeWidth="2.5" fill="none" strokeLinecap="round"/></g>;
+ const smile=happy?`M${x-9} ${y+r+4}q9 12 18 0`:`M${x-5} ${y+r+6}q5 5 10 0`;
+ return <g className="space-buddy-face">{[-1,1].map(side=><g key={side} transform={`translate(${x+side*(r+3)} ${y})`}><circle r={r+3} fill="#ece1bf"/><circle r={r} fill="#334d47"/>{sleeping?<path d={`M${-r*.6} 1q${r*.6} 7 ${r*1.2} 0`} stroke="#a7c5b7" strokeWidth="3" fill="none"/>:<><ellipse cx="-3" cy="-3" rx={r*.35} ry={r*.45} fill="#b9d5cd"/><circle cx="5" cy="5" r="2" fill="#e8e0c2"/></>}</g>)}{happy&&!sleeping&&<><ellipse cx={x-22} cy={y+16} rx="5.5" ry="3.2" fill="#e7a090" opacity=".78"/><ellipse cx={x+22} cy={y+16} rx="5.5" ry="3.2" fill="#e7a090" opacity=".78"/></>}<path d={smile} stroke="#6a8976" strokeWidth={happy?3:2.5} fill="none" strokeLinecap="round"/></g>;
 }
 function Panel({x,y,w=54,h=28,round=false}:{x:number;y:number;w?:number;h?:number;round?:boolean}) {
  if(round) return <g transform={`translate(${x} ${y})`}><ellipse rx={w/2} ry={h/2} fill="#668b94" stroke="#c9d5ba" strokeWidth="2"/>{Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return <path key={i} d={`M0 0 ${Math.cos(a)*w*.46} ${Math.sin(a)*h*.46}`} stroke="#adc7ba" strokeWidth="1"/>;})}<ellipse rx={w*.3} ry={h*.3} fill="none" stroke="#adc7ba" strokeWidth="1"/></g>;
@@ -45,8 +46,8 @@ export function SpaceBuddyArt({id,sleeping=false}:{id:NewBuddyId;sleeping?:boole
   {id==='clippy'&&<g aria-label="Clippy, a helpful paperclip pal">
     <path d="M68 162V86Q68 42 102 42t34 44v58q0 18-18 18t-18-18V96q0-12 12-12t12 12v36" fill="none" stroke="#efe6cc" strokeWidth="18" strokeLinecap="round"/>
     <path d="M68 162V86Q68 42 102 42t34 44v58q0 18-18 18t-18-18V96q0-12 12-12t12 12v36" fill="none" stroke="#c6b48e" strokeWidth="4" strokeLinecap="round"/>
-    <path d="M84 50q12-10 18 2M114 48q14-12 20 3" fill="none" stroke="#b7a57e" strokeWidth="3" strokeLinecap="round"/>
-    <Eyes x={104} y={64} small sleeping={sleeping}/>
+    <path d="M82 49q11-8 22-1M108 48q11-8 22-1" fill="none" stroke="#b7a57e" strokeWidth="3" strokeLinecap="round"/>
+    <Eyes x={104} y={64} small sleeping={sleeping} happy/>
     {sleeping
       ? <path d="M136 112q18 12 10 20" fill="none" stroke="#efe6cc" strokeWidth="8" strokeLinecap="round"/>
       : <g><path d="M136 98q30 4 26 30" fill="none" stroke="#efe6cc" strokeWidth="8" strokeLinecap="round"/><rect x="150" y="122" width="30" height="22" rx="3" fill="#f6efd8" stroke="#d5c7a4" strokeWidth="2"/><path d="M165 130q-6-6-3-8 3-2 3 2 2-4 4-2 2 3-4 8" fill="#d07a62"/></g>}
