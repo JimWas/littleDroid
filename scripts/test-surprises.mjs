@@ -122,3 +122,21 @@ test('the six electronics repair moments are ordinary activities for both droids
   assert.ok(scenes.includes(`id === '${id}'`),`${id} has a scene`);
  }
 });
+
+test('the ten cooking moments are ordinary activities for both droids', async()=>{
+ const rng=random(118),solo=new Set(),nine=new Set(),shared=new Set();
+ const ids=['pancake-flip','jam-toast','measuring-cups','veggie-soup','cookie-cutters','lemonade-stand','pizza-night','birthday-cake','washing-berries','recipe-card'];
+ for(let i=0;i<30000;i++) {
+  solo.add(pickLittleActivity(null,rng,{...awake,resident:'bb8'}).id);
+  nine.add(pickLittleActivity(null,rng,{...awake,resident:'bb9e'}).id);
+  shared.add(pickLittleActivity(null,rng,{...awake,hasDroidFriend:true,resident:'bb8'}).id);
+ }
+ const scenes=await readFile(new URL('../src/BB8CookingActivities.tsx',import.meta.url),'utf8');
+ for(const id of ids) {
+  assert.ok(littleActivities.some(item=>item.id===id && !item.id.startsWith('playdate-')),`${id} is an ordinary activity`);
+  assert.ok(solo.has(id),`${id} can happen for BB-8`);
+  assert.ok(nine.has(id),`${id} can happen for BB-9E`);
+  assert.ok(!shared.has(id),`${id} stays off the playdate list`);
+  assert.ok(scenes.includes(`id === '${id}'`),`${id} has a scene`);
+ }
+});
